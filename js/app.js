@@ -275,13 +275,10 @@
     var st = computeStats();
     var errata = Array.isArray(meta.errataHighlights) ? meta.errataHighlights : [];
 
-    var errataHtml = errata.length ? (
-      '<div class="errata-card">' +
-        '<h3>教材第 3 版核心核实与避坑勘误速览</h3>' +
-        '<ul class="errata-list">' +
-          errata.map(function (item) { return '<li>' + formatInline(item) + '</li>'; }).join('') +
-        '</ul>' +
-      '</div>'
+    var errataHtml = errata.length ? renderReviewSupport('教材勘误与复习提示',
+      '<ul class="errata-list">' +
+        errata.map(function (item) { return '<li>' + formatInline(item) + '</li>'; }).join('') +
+      '</ul>'
     ) : '';
 
     box.innerHTML =
@@ -354,15 +351,33 @@
     '</div>';
   }
 
+  function renderReviewSupport(label, html) {
+    if (!html) return '';
+    return '<details class="review-support"><summary>' + escapeHtml(label) + '</summary>' +
+      '<div class="review-support-content">' + html + '</div></details>';
+  }
+
+  function renderRecitePoints(points) {
+    if (!points || !points.length) return '';
+    return '<ul class="recite-points">' + points.map(function (point) {
+      return '<li><span class="recite-mask">' + formatInline(point) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderReciteBlock(label, html) {
+    return '<div class="recite-block"><h4 class="recite-block-title">' + escapeHtml(label) + '</h4>' + html + '</div>';
+  }
+
   function renderKnowledgeCard(card) {
     var isMastered = state.masteredCards.indexOf(card.id) >= 0;
     var parts = [];
+    var reciteHtml = renderRecitePoints(card.recitePoints);
 
     if (card.sourceRef) {
       parts.push('<div class="card-source-ref">出处溯源：' + escapeHtml(card.sourceRef) + '</div>');
     }
     if (card.summary) {
-      parts.push('<div class="card-summary-box"><strong>核心结论：</strong><span class="recite-mask">' + formatInline(card.summary) + '</span></div>');
+      parts.push('<p class="review-context">' + formatInline(card.summary) + '</p>');
     }
     if (Array.isArray(card.principle) && card.principle.length) {
       parts.push('<div class="block-heading">底层原理深度解析</div><ul class="principle-list">' +
@@ -370,17 +385,18 @@
       '</ul>');
     }
     if (Array.isArray(card.verbatimQuotes) && card.verbatimQuotes.length) {
-      parts.push('<div class="block-heading">教材必背原文（开启背诵遮罩可点击自测）</div>');
       card.verbatimQuotes.forEach(function (q) {
-        parts.push('<div class="verbatim-box">' +
+        reciteHtml += '<div class="verbatim-box">' +
           '<div class="verbatim-label">' + escapeHtml(q.label || '必背原文') + '</div>' +
           '<div class="verbatim-text recite-mask">' + formatInline(q.text || '') + '</div>' +
           (q.ref ? '<div class="verbatim-ref">—— ' + escapeHtml(q.ref) + '</div>' : '') +
-        '</div>');
+        '</div>';
       });
     }
     if (card.diagramId) {
-      parts.push(renderDiagram(card.diagramId, card.title));
+      var diagram = renderDiagram(card.diagramId, card.title);
+      if (card.reciteDiagram) reciteHtml += diagram;
+      else parts.push(diagram);
     }
     if (Array.isArray(card.formulas) && card.formulas.length) {
       parts.push('<div class="block-heading">核心公式与参数定义</div>');
@@ -436,7 +452,7 @@
     }
 
     return '<article id="card-' + escapeHtml(card.id) + '" class="knowledge-card' + (isMastered ? ' is-mastered' : '') + '" data-card-id="' + escapeHtml(card.id) + '">' +
-      '<div class="card-header" data-action="toggle-card">' +
+      '<div class="card-header">' +
         '<div class="card-title-group">' +
           '<span class="card-id-tag">' + escapeHtml(card.id.toUpperCase()) + '</span>' +
           '<h3 class="card-title-text">' + escapeHtml(card.title) + '</h3>' +
@@ -444,10 +460,12 @@
         '</div>' +
         '<div class="card-header-right">' +
           '<button type="button" class="master-check-btn' + (isMastered ? ' active' : '') + '" data-action="toggle-master-card" data-id="' + escapeHtml(card.id) + '">' + (isMastered ? '✓ 已掌握' : '标记掌握') + '</button>' +
-          '<span class="collapse-chevron" aria-hidden="true">▼</span>' +
         '</div>' +
       '</div>' +
-      '<div class="card-body">' + parts.join('') + '</div>' +
+      '<div class="card-body">' +
+        renderReciteBlock('必背与必会', reciteHtml) +
+        renderReviewSupport('辅助理解与记忆', parts.join('')) +
+      '</div>' +
     '</article>';
   }
 
@@ -518,7 +536,7 @@
 
       var bqLinksHtml = Array.isArray(ch.relatedBigQuestionIds) && ch.relatedBigQuestionIds.length
         ? '<div class="chapter-bq-links"><span>本章关联底部大题：</span>' + ch.relatedBigQuestionIds.map(function (bqId) {
-            return '<a class="bq-jump-btn" href="#' + escapeHtml(bqId) + '" data-action="jump-bq" data-bq="' + escapeHtml(bqId) + '">↓ 跳转大题 ' + escapeHtml(bqId.toUpperCase()) + '</a>';
+            return '<a class="bq-jump-btn" href="#' + escapeHtml(bqId) + '">↓ 跳转大题 ' + escapeHtml(bqId.toUpperCase()) + '</a>';
           }).join('') + '</div>'
         : '';
 
@@ -537,8 +555,9 @@
               '<span class="priority-badge ' + getPriorityClass(ch.importance) + '">' + escapeHtml(ch.importance || '核心必背') + '</span>' +
             '</h2>' +
           '</div>' +
-          (ch.pageMapping ? '<div class="chapter-meta">教材与课件页码映射：' + escapeHtml(ch.pageMapping) + '</div>' : '') +
-          goalsHtml + bqLinksHtml +
+          bqLinksHtml +
+          renderReviewSupport('本章复习目标与教材页码',
+            (ch.pageMapping ? '<div class="chapter-meta">教材与课件页码映射：' + escapeHtml(ch.pageMapping) + '</div>' : '') + goalsHtml) +
         '</div>' +
         cardsHtml + quizzesHtml +
       '</section>';
@@ -655,8 +674,8 @@
     for (var i = 0; i < variants.length; i++) {
       if (variants[i].variantId === activeVarId) { activeVar = variants[i]; break; }
     }
-    var mask = bqMaskMode[bq.id] || 'normal';
-    var maskCls = mask === 'hide-code' ? 'mask-code' : (mask === 'hide-comment' ? 'mask-comment' : '');
+    var mask = bqMaskMode[bq.id] || 'code-only';
+    var maskCls = { 'code-only': 'code-only', 'hide-code': 'mask-code', 'hide-comment': 'mask-comment' }[mask] || '';
 
     var calcHtml = Array.isArray(bq.calculations) && bq.calculations.length ? (
       '<div class="block-heading">关键数值 / 控制字逐位推导</div>' +
@@ -669,11 +688,11 @@
       }).join('')
     ) : '';
 
-    var diagHtml = renderDiagram(bq.diagramId, bq.title);
-    if (bq.extraDiagramId) diagHtml += renderDiagram(bq.extraDiagramId, '配套补充图示');
+    var diagram = renderDiagram(bq.diagramId, bq.title);
+    var requiredDiagram = bq.extraDiagramId ? renderDiagram(bq.extraDiagramId, '例 8.1 必会时序图') : '';
 
     var codeAreaHtml = variants.length ? (
-      '<div class="block-heading">完整代码与逐句中文解析（支持多版本切换与默写自查）</div>' +
+      '<div class="block-heading">代码与默写</div>' +
       '<div class="variant-tabs-bar">' +
         '<div class="variant-tabs">' +
           variants.map(function (v) {
@@ -681,17 +700,26 @@
           }).join('') +
         '</div>' +
         '<div class="mask-mode-bar">' +
-          '<button type="button" class="filter-chip' + (mask === 'normal' ? ' active' : '') + '" data-action="set-bq-mask" data-bq="' + escapeHtml(bq.id) + '" data-mode="normal">普通对照</button>' +
+          '<button type="button" class="filter-chip' + (mask === 'code-only' ? ' active' : '') + '" data-action="set-bq-mask" data-bq="' + escapeHtml(bq.id) + '" data-mode="code-only">仅代码</button>' +
+          '<button type="button" class="filter-chip' + (mask === 'normal' ? ' active' : '') + '" data-action="set-bq-mask" data-bq="' + escapeHtml(bq.id) + '" data-mode="normal">显示注释</button>' +
           '<button type="button" class="filter-chip' + (mask === 'hide-code' ? ' active' : '') + '" data-action="set-bq-mask" data-bq="' + escapeHtml(bq.id) + '" data-mode="hide-code">隐代码默写</button>' +
           '<button type="button" class="filter-chip' + (mask === 'hide-comment' ? ' active' : '') + '" data-action="set-bq-mask" data-bq="' + escapeHtml(bq.id) + '" data-mode="hide-comment">隐注释自述</button>' +
         '</div>' +
       '</div>' +
-      (mask !== 'normal' ? '<div style="font-size:12.5px;color:var(--accent);margin-bottom:6px;">提示：当前为默写自查模式，点击任意代码行可单独显露核对！</div>' : '') +
+      (mask.startsWith('hide-') ? '<p class="code-mask-hint">点击代码行逐行核对。</p>' : '') +
       (activeVar ? renderAnnotatedCode(activeVar, maskCls) : '')
     ) : '';
 
+    var supportHtml = '<div class="card-source-ref">出处：' + escapeHtml(bq.sourceRef || '') + '</div>' +
+      (bq.ideaSteps && bq.ideaSteps.length ? '<div class="block-heading">解题思路</div><ol class="example-steps">' + bq.ideaSteps.map(function (s) { return '<li>' + formatInline(s) + '</li>'; }).join('') + '</ol>' : '') +
+      diagram + calcHtml +
+      '<div class="tips-grid">' +
+        (bq.memorizeTips && bq.memorizeTips.length ? '<div class="tip-box"><h5>默写口诀</h5><ul>' + bq.memorizeTips.map(function (m) { return '<li>' + formatInline(m) + '</li>'; }).join('') + '</ul></div>' : '') +
+        (bq.pitfalls && bq.pitfalls.length ? '<div class="pitfall-box"><h5>易错提醒</h5><ul>' + bq.pitfalls.map(function (p) { return '<li>' + formatInline(p) + '</li>'; }).join('') + '</ul></div>' : '') +
+      '</div>';
+
     return '<article id="' + escapeHtml(bq.id) + '" class="bq-card' + (isMastered ? ' is-mastered' : '') + '" data-bq-id="' + escapeHtml(bq.id) + '">' +
-      '<div class="card-header" data-action="toggle-bq">' +
+      '<div class="card-header">' +
         '<div class="card-title-group">' +
           '<span class="card-id-tag">大题 ' + (idx + 1) + '</span>' +
           '<span class="nav-count-badge">' + escapeHtml(bq.tag || '') + '</span>' +
@@ -700,18 +728,12 @@
         '</div>' +
         '<div class="card-header-right">' +
           '<button type="button" class="master-check-btn' + (isMastered ? ' active' : '') + '" data-action="toggle-master-bq" data-id="' + escapeHtml(bq.id) + '">' + (isMastered ? '✓ 已掌握' : '标记掌握') + '</button>' +
-          '<span class="collapse-chevron" aria-hidden="true">▼</span>' +
         '</div>' +
       '</div>' +
       '<div class="bq-body">' +
-        '<div class="card-source-ref">精准出处：' + escapeHtml(bq.sourceRef || '') + '</div>' +
-        '<div class="card-summary-box"><strong>原题要求：</strong>' + formatInline(bq.problemStatement || '') + '</div>' +
-        (Array.isArray(bq.ideaSteps) && bq.ideaSteps.length ? '<div class="block-heading">解题思路拆解</div><ol class="example-steps">' + bq.ideaSteps.map(function (s) { return '<li>' + formatInline(s) + '</li>'; }).join('') + '</ol>' : '') +
-        diagHtml + calcHtml + codeAreaHtml +
-        '<div class="tips-grid">' +
-          (Array.isArray(bq.memorizeTips) && bq.memorizeTips.length ? '<div class="tip-box"><h5>快速默写口诀与模板骨架</h5><ul>' + bq.memorizeTips.map(function (m) { return '<li>' + formatInline(m) + '</li>'; }).join('') + '</ul></div>' : '') +
-          (Array.isArray(bq.pitfalls) && bq.pitfalls.length ? '<div class="pitfall-box"><h5>考场高频失分点与避坑</h5><ul>' + bq.pitfalls.map(function (p) { return '<li>' + formatInline(p) + '</li>'; }).join('') + '</ul></div>' : '') +
-        '</div>' +
+        '<p class="bq-prompt"><strong>原题要求：</strong>' + formatInline(bq.problemStatement || '') + '</p>' +
+        renderReciteBlock('必背与必会', renderRecitePoints(bq.recitePoints) + requiredDiagram) +
+        codeAreaHtml + renderReviewSupport('解题步骤、推导与记忆辅助', supportHtml) +
       '</div>' +
     '</article>';
   }
@@ -722,7 +744,7 @@
     var bqs = DATA.bigQuestions || [];
     var banner = '<div class="section-banner section-banner-bq">' +
       '<h2 class="chapter-title" style="margin-bottom:6px;">页面底部专区：大题与程序设计题冲刺（' + bqs.length + ' 题）</h2>' +
-      '<p style="margin:0;color:var(--text-secondary);font-size:14px;">统一汇总全部核实大题与汇编程序设计题。支持原版代码 / 完整可运行框架 / C 对照多标签切换，并提供“隐代码默写”与“隐注释自述”自查模式。</p>' +
+      '<p class="review-context">题干、必会要点和默写代码直接显示，推导与记忆辅助可按题展开。</p>' +
     '</div>';
 
     if (!bqs.length) {
@@ -771,15 +793,19 @@
     // 1. 检索知识卡片
     (DATA.chapters || []).forEach(function (ch) {
       (ch.cards || []).forEach(function (card) {
-        var blob = [card.id, card.title, card.summary, (card.principle || []).join(' '),
-          (card.verbatimQuotes || []).map(function (q) { return q.text; }).join(' '),
+        var core = [card.id, card.title, (card.recitePoints || []).join(' '),
+          (card.verbatimQuotes || []).map(function (q) { return q.text; }).join(' ')].join(' ');
+        var support = [card.summary, (card.principle || []).join(' '),
           (card.pitfalls || []).join(' '), (card.memoryTips || []).join(' ')].join(' ');
+        var coreMatch = core.toLowerCase().indexOf(kwLow) >= 0;
+        var blob = coreMatch ? core : support;
         if (blob.toLowerCase().indexOf(kwLow) >= 0) {
           hits.push({
             kind: '知识卡片 · ' + ch.label,
             title: card.id.toUpperCase() + ' ' + card.title,
             snippet: extractSnippet(blob, kw),
-            targetId: 'card-' + card.id
+            targetId: 'card-' + card.id,
+            openSupport: !coreMatch
           });
         }
       });
@@ -801,14 +827,18 @@
 
     // 3. 检索底部大题
     (DATA.bigQuestions || []).forEach(function (bq) {
-      var blob = [bq.id, bq.tag, bq.title, bq.problemStatement, (bq.ideaSteps || []).join(' '),
-        (bq.pitfalls || []).join(' '), (bq.memorizeTips || []).join(' ')].join(' ');
+      var core = [bq.id, bq.tag, bq.title, bq.problemStatement, (bq.recitePoints || []).join(' ')].join(' ');
+      var support = [(bq.ideaSteps || []).join(' '), (bq.pitfalls || []).join(' '),
+        (bq.memorizeTips || []).join(' ')].join(' ');
+      var coreMatch = core.toLowerCase().indexOf(kwLow) >= 0;
+      var blob = coreMatch ? core : support;
       if (blob.toLowerCase().indexOf(kwLow) >= 0) {
         hits.push({
           kind: '底部大题 · ' + (bq.tag || ''),
           title: bq.title,
           snippet: extractSnippet(blob, kw),
-          targetId: bq.id
+          targetId: bq.id,
+          openSupport: !coreMatch
         });
       }
     });
@@ -825,7 +855,7 @@
       '<button type="button" class="btn-secondary" data-action="close-search" style="height:28px;padding:0 10px;">收起</button>' +
     '</div><div class="search-result-list">' +
       hits.slice(0, 40).map(function (h) {
-        return '<button type="button" class="search-result-item" data-action="jump-search" data-target="' + escapeHtml(h.targetId) + '" data-reset-mcq="' + (h.resetMcqFilter ? '1' : '0') + '">' +
+        return '<button type="button" class="search-result-item" data-action="jump-search" data-target="' + escapeHtml(h.targetId) + '" data-reset-mcq="' + (h.resetMcqFilter ? '1' : '0') + '" data-open-support="' + (h.openSupport ? '1' : '0') + '">' +
           '<div class="search-item-meta">' + escapeHtml(h.kind) + '</div>' +
           '<div class="search-item-title">' + escapeHtml(h.title) + '</div>' +
           '<div class="search-item-snippet">' + h.snippet + '</div>' +
@@ -917,12 +947,6 @@
       return;
     }
 
-    if (act === 'toggle-card') {
-      var kCard = actionEl.closest('.knowledge-card');
-      if (kCard) kCard.classList.toggle('is-collapsed');
-      return;
-    }
-
     if (act === 'toggle-master-bq') {
       e.stopPropagation();
       var bid = actionEl.getAttribute('data-id');
@@ -934,12 +958,6 @@
       actionEl.textContent = bAdded ? '✓ 已掌握' : '标记掌握';
       updateProgressUI();
       showToast(bAdded ? '大题已标记掌握！' : '已取消大题掌握标记');
-      return;
-    }
-
-    if (act === 'toggle-bq') {
-      var bqCard = actionEl.closest('.bq-card');
-      if (bqCard) bqCard.classList.toggle('is-collapsed');
       return;
     }
 
@@ -988,25 +1006,23 @@
       return;
     }
 
-    if (act === 'switch-bq-variant') {
-      state.bigQuestions.preferredVariant[actionEl.getAttribute('data-bq')] = actionEl.getAttribute('data-var');
-      saveProgress();
-      renderBigQuestionsSection();
-      updateReciteControls(doc.getElementById('big-questions-container'), state.uiPrefs.showReciteMask);
-      return;
-    }
-
-    if (act === 'set-bq-mask') {
-      bqMaskMode[actionEl.getAttribute('data-bq')] = actionEl.getAttribute('data-mode');
-      renderBigQuestionsSection();
-      updateReciteControls(doc.getElementById('big-questions-container'), state.uiPrefs.showReciteMask);
-      return;
-    }
-
-    if (act === 'jump-bq') {
-      var jumpTarget = doc.getElementById(actionEl.getAttribute('data-bq'));
-      if (jumpTarget) jumpTarget.classList.remove('is-collapsed');
-      return;
+    if (act === 'switch-bq-variant' || act === 'set-bq-mask') {
+      var bqId = actionEl.dataset.bq;
+      if (act === 'switch-bq-variant') {
+        state.bigQuestions.preferredVariant[bqId] = actionEl.dataset.var;
+        saveProgress();
+      } else {
+        bqMaskMode[bqId] = actionEl.dataset.mode;
+      }
+      var idx = DATA.bigQuestions.findIndex(function (bq) { return bq.id === bqId; });
+      var oldCard = actionEl.closest('.bq-card');
+      var wasOpen = oldCard.querySelector('.review-support').open;
+      oldCard.outerHTML = renderBigQuestionCard(DATA.bigQuestions[idx], idx);
+      var updatedCard = doc.getElementById(bqId);
+      updatedCard.querySelector('.review-support').open = wasOpen;
+      updateReciteControls(updatedCard, state.uiPrefs.showReciteMask);
+      var activeControl = updatedCard.querySelector('[data-action="' + act + '"].active');
+      if (activeControl) activeControl.focus({ preventScroll: true });
     }
 
   }
@@ -1093,7 +1109,10 @@
       var target = doc.getElementById(button.dataset.target);
       if (!target) return;
       searchPanel.hidden = true;
-      target.classList.remove('is-collapsed');
+      if (button.dataset.openSupport === '1') {
+        var details = target.querySelector('.review-support');
+        if (details) details.open = true;
+      }
       target.tabIndex = -1;
       target.focus({ preventScroll: true });
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1120,12 +1139,12 @@
     var expandBtn = doc.getElementById('btn-expand-all');
     var collapseBtn = doc.getElementById('btn-collapse-all');
     if (expandBtn) expandBtn.addEventListener('click', function () {
-      doc.querySelectorAll('.knowledge-card, .bq-card').forEach(function (el) { el.classList.remove('is-collapsed'); });
-      showToast('已展开全部卡片');
+      doc.querySelectorAll('.review-support').forEach(function (el) { el.open = true; });
+      showToast('已展开辅助内容');
     });
     if (collapseBtn) collapseBtn.addEventListener('click', function () {
-      doc.querySelectorAll('.knowledge-card, .bq-card').forEach(function (el) { el.classList.add('is-collapsed'); });
-      showToast('已折叠全部卡片');
+      doc.querySelectorAll('.review-support').forEach(function (el) { el.open = false; });
+      showToast('已收起辅助内容');
     });
 
     var exportBtn = doc.getElementById('btn-export-progress');

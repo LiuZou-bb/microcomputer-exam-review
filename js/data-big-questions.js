@@ -14,6 +14,9 @@
   // ==================== 大题 1：bq-01（实验一·任务4：32 位二进制数加法程序）====================
   global.MICRO_REVIEW_DATA.bigQuestions.push({
     id: 'bq-01',
+    recitePoints: [
+      "先用 `ADD` 加低字，再用 `ADC` 把 `CF` 带入高字。原题结果为 `DDCCCBBBH`。"
+    ],
     tag: '实验一·任务4',
     priority: '重中之重',
     relatedChapter: 'ch04',
@@ -124,6 +127,9 @@
   // ==================== 大题 2：bq-02（实验一·任务5：两个无符号数比较大小程序）====================
   global.MICRO_REVIEW_DATA.bigQuestions.push({
     id: 'bq-02',
+    recitePoints: [
+      "`CMP AX, BX` 后，`JB KS1` 在 `AX < BX` 时跳去借 `DX` 交换。其余情况 `JMP KS2`。较大值留 `AX`，较小值留 `BX`。"
+    ],
     tag: '实验一·任务5',
     priority: '重中之重',
     relatedChapter: 'ch04',
@@ -236,6 +242,9 @@
   // ==================== 大题 3：bq-03（第4章 PPT 例 4.6-3：循环传送字符遇 '#' 结束）====================
   global.MICRO_REVIEW_DATA.bigQuestions.push({
     id: 'bq-03',
+    recitePoints: [
+      "`CX=100`，先判首字节。复制后比较下一字节，`LOOPNE` 先减 `CX`，仅在 `CX≠0` 且 `ZF=0` 时继续。`'#'` 不复制。"
+    ],
     tag: '第4章 PPT 例4.6-3',
     priority: '重中之重',
     relatedChapter: 'ch04',
@@ -327,6 +336,9 @@
   // ==================== 大题 4：bq-04（第8章 PPT 例 8.2：单片 8259A 初始化程序）====================
   global.MICRO_REVIEW_DATA.bigQuestions.push({
     id: 'bq-04',
+    recitePoints: [
+      "向 `20H` 写 `ICW1=12H`，向 `21H` 依次写 `ICW2=08H`、`OCW1=0F0H`。题设为单片且明确不写 `ICW4`。"
+    ],
     tag: '第8章 PPT 例8.2',
     priority: '重中之重',
     relatedChapter: 'ch08',
@@ -409,6 +421,10 @@
   // ==================== 大题 5：bq-05（第8章 PPT 图 8.13 + 例 8.1：两片 8259A 级联初始化与完全嵌套响应）====================
   global.MICRO_REVIEW_DATA.bigQuestions.push({
     id: 'bq-05',
+    recitePoints: [
+      "**级联初始化**：从片 `INT` 接主片 `IR2`。按 `ICW1~ICW4` 顺序，主片写 `11H、08H、04H、11H`，从片写 `11H、70H、02H、01H`。",
+      "**例 8.1 会画时序**：主程序 → `IR2` → 嵌套 `IR1` → `IR2` 续完 → `IR4` → 嵌套 `IR3` → `IR4` 续完 → 主程序。"
+    ],
     tag: '第8章 PPT 图8.13 + 例8.1',
     priority: '核心必背',
     relatedChapter: 'ch08',
@@ -499,6 +515,9 @@
   // ==================== 大题 6：bq-06（教材 P266–267 例 8.2 原版补充：INT 40H 软中断程序）====================
   global.MICRO_REVIEW_DATA.bigQuestions.push({
     id: 'bq-06',
+    recitePoints: [
+      "`40H × 4 = 0100H`，向量表低字存 `OFFSET INTRUP`，高字存 `SEG INTRUP`。服务程序按 `0DH`、`0AH` 输出回车、换行，用 `IRET` 返回。"
+    ],
     tag: '教材 P266 例8.2（防漏补充）',
     priority: '防漏补充',
     relatedChapter: 'ch08',
@@ -570,6 +589,9 @@
   });
   global.MICRO_REVIEW_DATA.bigQuestions.push({
     id: 'bq-07',
+    recitePoints: [
+      "`IR3` 对应类型 `0BH`。安装服务程序入口并开放 `IR3`，服务程序用 `IN AL, DX` 从 `240H` 读字符，遇回车 `0DH` 置结束标志，发 `EOI` 后 `IRET`。"
+    ],
     tag: '第8章 PPT 例8.4',
     priority: '防漏补充',
     relatedChapter: 'ch08',

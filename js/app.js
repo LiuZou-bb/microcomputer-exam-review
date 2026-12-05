@@ -689,7 +689,6 @@
     ) : '';
 
     var diagram = renderDiagram(bq.diagramId, bq.title);
-    var requiredDiagram = bq.extraDiagramId ? renderDiagram(bq.extraDiagramId, '例 8.1 必会时序图') : '';
 
     var codeAreaHtml = variants.length ? (
       '<div class="block-heading">代码与默写</div>' +
@@ -732,7 +731,7 @@
       '</div>' +
       '<div class="bq-body">' +
         '<p class="bq-prompt"><strong>原题要求：</strong>' + formatInline(bq.problemStatement || '') + '</p>' +
-        renderReciteBlock('必背与必会', renderRecitePoints(bq.recitePoints) + requiredDiagram) +
+        renderReciteBlock('必背与必会', renderRecitePoints(bq.recitePoints)) +
         codeAreaHtml + renderReviewSupport('解题步骤、推导与记忆辅助', supportHtml) +
       '</div>' +
     '</article>';
@@ -743,8 +742,8 @@
     if (!container) return;
     var bqs = DATA.bigQuestions || [];
     var banner = '<div class="section-banner section-banner-bq">' +
-      '<h2 class="chapter-title" style="margin-bottom:6px;">页面底部专区：大题与程序设计题冲刺（' + bqs.length + ' 题）</h2>' +
-      '<p class="review-context">题干、必会要点和默写代码直接显示，推导与记忆辅助可按题展开。</p>' +
+      '<h2 class="chapter-title" style="margin-bottom:6px;">大题与程序设计（已定位 ' + bqs.length + ' 题）</h2>' +
+      '<p class="review-context">录音还要求回看课堂讲过的作业，以及上课讲过的 8259A 课件例题。录音没有给出作业题号或末尾所指的例题编号，请按课堂记录核对。</p>' +
     '</div>';
 
     if (!bqs.length) {

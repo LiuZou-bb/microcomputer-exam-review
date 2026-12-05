@@ -1,5 +1,5 @@
 /**
- * 页面底部大题与程序设计题数据，含教材与课件中同号的两道例 8.2
+ * 页面底部大题与程序设计题数据
  * 严格遵循 docs/content-schema.md 第四节契约与 content/big-questions.md 核实稿
  */
 (function (global) {
@@ -253,7 +253,7 @@
     problemStatement: '例 4.6-3 将数据段中 SRC 处开始存放的 100 个字节的数据传送至 DEN 开始的连续内存区域存储，如果传送过程中遇到 \'#\' 时结束传送。',
     ideaSteps: [
       '初始化三件套：LEA SI, SRC（源指针）、LEA DI, DEN（目的指针）、MOV CX, 100（最大循环计数 100）。',
-      '循环前预检首字节：先取 SRC[0] 到 AL 并与 \'#\' 比较，若相等（ZF=1）立即 JE ENDT 退出，防止把首字节 \'#\' 错误写入 DEN[0]（实现等价 for 循环的入口先判）。',
+      '循环前预检首字节：先取 SRC[0] 到 AL 并与 \'#\' 比较，若相等（ZF=1）立即 JE ENDT 退出，防止把首字节 \'#\' 错误写入 DEN[0]。',
       '循环体 AGAIN 内：先将已验证非 \'#\' 的 AL 写入 [DI]，再递增 SI 和 DI，接着预取下一个字节到 AL 并与 \'#\' 比较（刷新 ZF）。',
       '循环尾用双条件指令 LOOPNE AGAIN（等价 LOOPNZ）：先执行 CX ← CX - 1（不影响标志位），仅当 CX ≠ 0 且 ZF = 0 时跳回 AGAIN 继续传送；一旦传满 100 字节（CX=0）或遇到 \'#\'（ZF=1）即退出。'
     ],
@@ -266,7 +266,7 @@
           'CMP AL, \'#\' 相等 → 置零标志 ZF = 1',
           'JE ENDT 条件成立，直接跳转至 ENDT 结束，不进入 AGAIN 循环体'
         ],
-        result: '最终写入 DEN 共 0 字节（不写入 \'#\'），与等价 C 代码完全一致'
+        result: '最终写入 DEN 共 0 字节（不写入 \'#\'）'
       },
       {
         title: '边界情形 2：第 3 字节为 \'#\'（SRC = \'A\', \'B\', \'#\', ...）',
@@ -307,18 +307,6 @@
           { code: '        CMP     AL, \'#\'', comment: '与 \'#\' 比较：不是 \'#\' 则 ZF = 0；是 \'#\' 则 ZF = 1（必须紧贴 LOOPNE 前！）', highlight: true },
           { code: '        LOOPNE  AGAIN', comment: 'CX ← CX - 1（不改标志位）；若 CX ≠ 0 且 ZF = 0 则转 AGAIN 继续存入', highlight: true },
           { code: 'ENDT:', comment: '传送结束标号' }
-        ]
-      },
-      {
-        variantId: 'c-equivalent',
-        label: '课件 C 代码对照（核对复制结果）',
-        language: 'c',
-        note: 'C 中的 && 先检查 i < 100。复制结果与原汇编相同，同时避免读取 SRC[100]。',
-        lines: [
-          { code: 'char src[100];', comment: '源数据区数组 SRC（对应数据段中连续 100 字节）' },
-          { code: 'char den[100];', comment: '目的数据区数组 DEN（对应连续 100 字节存储区）' },
-          { code: 'for (int i = 0; i < 100 && src[i] != \'#\'; i++)', comment: '双重继续条件：未满 100 字节且当前字符非 \'#\'（入口先判对应循环前 JE ENDT，后续判断对应 LOOPNE）', highlight: true },
-          { code: '    den[i] = src[i];', comment: '将已确认非 \'#\' 的当前字节复制到目的区（对应 AGAIN 处的 MOV [DI], AL）' }
         ]
       }
     ],
@@ -413,200 +401,9 @@
       '注意 A0 端口规律：ICW1 写偶地址（A0=0，即 20H），而 ICW2、ICW3、ICW4 以及 OCW1 全都写奇地址（A0=1，即 21H）。'
     ],
     memorizeTips: [
-      '口诀：“单片不写四是 12H，单片要写四是 13H；偶口写 ICW1，奇口顺序接 ICW2 和 OCW1；OCW1 记 1 屏蔽 0 开放，字母开头补前导 0”。',
+      '口诀：“单片不写四是 12H；偶口写 ICW1，奇口顺序接 ICW2 和 OCW1；OCW1 记 1 屏蔽 0 开放，字母开头补前导 0”。',
       '快速验算三数：ICW1=12H（20H）→ ICW2=08H（21H）→ OCW1=0F0H（21H），共 3 次 OUT。'
     ]
   });
 
-  // ==================== 大题 5：bq-05（第8章 PPT 图 8.13 + 例 8.1：两片 8259A 级联初始化与完全嵌套响应）====================
-  global.MICRO_REVIEW_DATA.bigQuestions.push({
-    id: 'bq-05',
-    recitePoints: [
-      "**级联初始化**：从片 `INT` 接主片 `IR2`。按 `ICW1~ICW4` 顺序，主片写 `11H、08H、04H、11H`，从片写 `11H、70H、02H、01H`。",
-      "**例 8.1 会画时序**：主程序 → `IR2` → 嵌套 `IR1` → `IR2` 续完 → `IR4` → 嵌套 `IR3` → `IR4` 续完 → 主程序。"
-    ],
-    tag: '第8章 PPT 图8.13 + 例8.1',
-    priority: '核心必背',
-    relatedChapter: 'ch08',
-    title: '两片 8259A 级联初始化（图 8.13）与完全嵌套响应（例 8.1）',
-    sourceRef: '第八章 中断系统与可编程中断控制器8259A.pptx — Slide 76 ~ Slide 79（图 8.13），Slide 90 ~ Slide 91（例 8.1）',
-    problemStatement: '【图 8.13 级联初始化】IBM PC/AT 机中两片 8259A 级联：主片 SP̄/EN̄ 连 +5V(Vcc)，从片 SP̄/EN̄ 接地，从片 INT 连主片 IR2，边沿触发，非缓冲方式，中断正常结束，CAS0~CAS2 互连。设主片地址为 20H、21H（类型号 08H~0FH），从片地址为 A0H、A1H（类型号 70H~77H），编写初始化程序。【附例 8.1】单片 8259A 工作于完全嵌套方式，全开放且服务程序开头有 STI：主程序运行时 IR2 与 IR4 同时请求；IR2 服务期间 IR1 请求；IR4 服务期间 IR3 请求，追踪完整响应过程。',
-    ideaSteps: [
-      '先读懂图 8.13 硬件连线：从片 INT 接主片 IR2（直接决定主/从片 ICW3），CAS0~CAS2 一一互连用于级联选通，非缓冲方式下通过 SP̄/EN̄ 硬件设定主（+5V）从（GND），两片 INTĀ 并联接 CPU。',
-      '主片端口 20H（A0=0 写 ICW1）/ 21H（A0=1 依次写 ICW2、ICW3、ICW4）；从片端口 0A0H（写 ICW1）/ 0A1H（依次写 ICW2、ICW3、ICW4）。',
-      '抓牢级联两大核心差异：① 主片 ICW3 用“位映像”（IR2 接从片 → S2=1 → 04H），从片 ICW3 用“3 位二进制编码”（接主片 IR2 → ID2~ID0=010B → 02H）；② 主片 ICW4 设特殊全嵌套（SFNM=1 → 11H），从片 ICW4 设正常全嵌套（SFNM=0 → 01H）。',
-      '同步掌握例 8.1 完全嵌套响应规则：优先级 IR0 > IR1 > … > IR7，同时请求时先响应高优先级，低优先级留在 IRR 挂起；服务中开中断（STI）后仅允许更高优先级嵌套打断，每级结束发 EOI 清对应 ISR 位再 IRET 返回。'
-    ],
-    diagramId: 'svg-8259a-cascade',
-    extraDiagramId: 'svg-ex8-1-nesting',
-    calculations: [
-      {
-        title: '主片 8259A（端口 20H / 21H）ICW1 ~ ICW4 完整逐位推导',
-        steps: [
-          'ICW1（写 20H）：D4=1，LTIM=0（边沿触发），SNGL=0（级联，必写 ICW3），IC4=1（需写 ICW4）→ 0001 0001B = 11H',
-          'ICW2（写 21H）：主片 IR0~IR7 对应类型号 08H~0FH，高 5 位 T7~T3 = 00001，低 3 位补 000 → 0000 1000B = 08H',
-          'ICW3（写 21H，主片位映像）：从片接在主片 IR2 上，故 S2 = 1、其余 S7~S3 及 S1~S0 为 0 → 0000 0100B = 04H',
-          'ICW4（写 21H）：SFNM=1（主片特殊全嵌套，允许从片内高优先级再次经 IR2 嵌套），BUF=0（非缓冲），AEOI=0（中断正常结束），D0=1（8086 模式）→ 0001 0001B = 11H'
-        ],
-        result: '主片控制字序列：ICW1 = 11H（20H）→ ICW2 = 08H（21H）→ ICW3 = 04H（21H）→ ICW4 = 11H（21H）'
-      },
-      {
-        title: '从片 8259A（端口 0A0H / 0A1H）ICW1 ~ ICW4 完整逐位推导',
-        steps: [
-          'ICW1（写 0A0H）：D4=1，LTIM=0（边沿触发），SNGL=0（级联），IC4=1（需写 ICW4）→ 0001 0001B = 11H',
-          'ICW2（写 0A1H）：从片 IR0~IR7 对应类型号 70H~77H，高 5 位 T7~T3 = 01110，低 3 位补 000 → 0111 0000B = 70H',
-          'ICW3（写 0A1H，从片 3 位编码）：接主片 IR2，故低 3 位标识码 ID2~ID0 = 010B（十进制 2），高 5 位为 0 → 0000 0010B = 02H',
-          'ICW4（写 0A1H）：SFNM=0（从片正常全嵌套），BUF=0（非缓冲），AEOI=0（中断正常结束），D0=1（8086 模式）→ 0000 0001B = 01H'
-        ],
-        result: '从片控制字序列：ICW1 = 11H（0A0H）→ ICW2 = 70H（0A1H）→ ICW3 = 02H（0A1H）→ ICW4 = 01H（0A1H）'
-      },
-      {
-        title: '附【例 8.1】完全嵌套方式中断响应 6 步动态追踪（Slide 90–91）',
-        steps: [
-          '第 1 步：主程序运行时 IR2 与 IR4 同时请求 → 优先级 IR2 > IR4 → 先响应 IR2（置 ISR2=1，IR4 留在 IRR4=1 排队等待）',
-          '第 2 步：IR2 服务中 STI 开中断，IR1 请求 → 优先级 IR1 > IR2 → 发生嵌套！暂停 IR2 转去响应 IR1（此时 ISR1=1 且 ISR2=1）',
-          '第 3 步：IR1 服务结束 → 发 EOI 清除 ISR1 → IRET 返回 IR2 继续执行剩余指令',
-          '第 4 步：IR2 服务结束 → 发 EOI 清除 ISR2 → 因 IRR4 仍挂起，立即响应 IR4（置 ISR4=1，在返回主程序前先处理挂起中断）',
-          '第 5 步：IR4 服务中 STI 开中断，IR3 请求 → 优先级 IR3 > IR4 → 再次嵌套！暂停 IR4 响应 IR3（ISR3=1, ISR4=1）→ IR3 发 EOI 清 ISR3 后 IRET 返回 IR4',
-          '第 6 步：IR4 服务结束 → 发 EOI 清除 ISR4 → IRET 最终返回主程序断点继续执行'
-        ],
-        result: '完整轨迹：主程序 → IR2 → IR1(嵌套) → IR2 续完 → IR4(响应挂起) → IR3(嵌套) → IR4 续完 → 主程序'
-      }
-    ],
-    codeVariants: [
-      {
-        variantId: 'ppt-original',
-        label: '两片 8259A 级联初始化完整汇编代码（Slide 78–79 原文）',
-        language: 'asm',
-        note: '第八章 PPT Slide 78–79 原文代码。注意主从片共 8 次 OUT，从片端口地址 0A0H、0A1H 以字母 A 开头必须加前导 0。',
-        lines: [
-          { code: '    MOV AL, 00010001B', comment: '主片 ICW1 = 11H：边沿触发、级联方式（SNGL=0）、需要写 ICW4（IC4=1）', highlight: true },
-          { code: '    OUT 20H, AL', comment: '将主片 ICW1 写入主片偶地址端口 20H（A0 = 0）' },
-          { code: '    MOV AL, 00001000B', comment: '主片 ICW2 = 08H：设定主片 IR0~IR7 中断类型号为 08H~0FH' },
-          { code: '    OUT 21H, AL', comment: '将主片 ICW2 写入主片奇地址端口 21H（A0 = 1）' },
-          { code: '    MOV AL, 00000100B', comment: '主片 ICW3 = 04H：位映像 S2=1，表明主片 IR2 引脚连有从片', highlight: true },
-          { code: '    OUT 21H, AL', comment: '将主片 ICW3 写入主片奇地址端口 21H（A0 = 1）' },
-          { code: '    MOV AL, 00010001B', comment: '主片 ICW4 = 11H：特殊全嵌套（SFNM=1）、非缓冲、中断正常结束、8086 模式', highlight: true },
-          { code: '    OUT 21H, AL', comment: '将主片 ICW4 写入主片奇地址端口 21H（A0 = 1），主片初始化完成' },
-          { code: '    MOV AL, 00010001B', comment: '从片 ICW1 = 11H：边沿触发、级联方式（SNGL=0）、需要写 ICW4（IC4=1）' },
-          { code: '    OUT 0A0H, AL', comment: '将从片 ICW1 写入从片偶地址端口 0A0H（A0 = 0，字母开头必须加前导 0）', highlight: true },
-          { code: '    MOV AL, 01110000B', comment: '从片 ICW2 = 70H：设定从片 IR0~IR7 中断类型号为 70H~77H' },
-          { code: '    OUT 0A1H, AL', comment: '将从片 ICW2 写入从片奇地址端口 0A1H（A0 = 1）' },
-          { code: '    MOV AL, 00000010B', comment: '从片 ICW3 = 02H：3 位标识码 010B，表明本从片 INT 接主片 IR2', highlight: true },
-          { code: '    OUT 0A1H, AL', comment: '将从片 ICW3 写入从片奇地址端口 0A1H（A0 = 1）' },
-          { code: '    MOV AL, 00000001B', comment: '从片 ICW4 = 01H：正常全嵌套（SFNM=0）、非缓冲、中断正常结束、8086 模式', highlight: true },
-          { code: '    OUT 0A1H, AL', comment: '将从片 ICW4 写入从片奇地址端口 0A1H（A0 = 1），从片初始化完成' }
-        ]
-      }
-    ],
-    pitfalls: [
-      '主片 ICW3 = 04H（位映像：哪位接从片哪位置 1，IR2 → S2=1 → 00000100B）与从片 ICW3 = 02H（3 位二进制编号：接 IR2 → 010B → 00000010B）绝对不可写反或写一样！',
-      '主片 ICW4 = 11H（特殊全嵌套 SFNM=1）vs 从片 ICW4 = 01H（正常全嵌套 SFNM=0）：主片必须开 SFNM=1，否则同一从片经 IR2 发来的更高优先级中断会被主片同级屏蔽而无法嵌套！',
-      '从片端口地址 A0H / A1H 以字母 A 开头，汇编指令中必须写作 0A0H / 0A1H。',
-      '例 8.1 易错点：IR2 结束后，因为 IR4 仍在 IRR4 挂起，CPU 必须先转去响应 IR4，绝不能直接回主程序而遗漏 IR4！'
-    ],
-    memorizeTips: [
-      '级联八字口诀：“主片 11-08-04-11，从片 11-70-02-01”（分别对应 ICW1~ICW4）。',
-      'ICW3 区分口诀：“主片看位置（位映像 S2=1→04H），从片报门牌号（编号 2→02H）”。',
-      '例 8.1 追踪口诀：“同时来选高不丢低，服务开中断高可插队，尾发 EOI 清 ISR 再 IRET”。'
-    ]
-  });
-
-  // ==================== 大题 6：bq-06（教材 P266–267 例 8.2 原版补充：INT 40H 软中断程序）====================
-  global.MICRO_REVIEW_DATA.bigQuestions.push({
-    id: 'bq-06',
-    recitePoints: [
-      "`40H × 4 = 0100H`，向量表低字存 `OFFSET INTRUP`，高字存 `SEG INTRUP`。服务程序按 `0DH`、`0AH` 输出回车、换行，用 `IRET` 返回。"
-    ],
-    tag: '教材 P266 例8.2（防漏补充）',
-    priority: '防漏补充',
-    relatedChapter: 'ch08',
-    title: '【例 8-2（教材 P266 原版）】开发 INT 40H 光标回车换行软中断程序',
-    sourceRef: '《微机原理与接口技术（第 3 版）》教材 P266 – P267（例 8.2）',
-    problemStatement: '例 8.2 若要开发一条 INT 40H 软件中断指令，该指令完成的功能为光标回车换行。设中断服务程序的入口地址为 INTRUP，试编写完成此功能的主程序和中断服务程序。',
-    ideaSteps: [
-      '防漏定位：第八章 PPT 的“例 8.2”是单片 8259A 初始化（见大题 4），而教材第 3 版 P266 印刷的“例 8.2”是本题 INT 40H 软中断开发，两题同名异题，一并掌握彻底杜绝押题漏网。',
-      '主程序负责“填中断向量表 + 调用软中断”：先 PUSH DS 保护原数据段寄存器，再经 AX 将 DS 置 0000H 指向中断向量表，计算表项偏移 40H×4 = 100H，依次向 [BX] 写 OFFSET INTRUP（低字 IP）、向 [BX]+2 写 SEG INTRUP（高字 CS），随后 POP DS 恢复数据段并执行 INT 40H。',
-      '中断服务程序 INTRUP 负责“保护现场 + 回车换行业务 + 恢复现场 + IRET”：先 PUSH AX / PUSH DX，再用 DOS 02H 号字符显示功能依次输出回车符 CR（0DH）和换行符 LF（0AH）。',
-      '最后按与入栈相反顺序 POP DX / POP AX 恢复现场，并必须以中断返回指令 IRET 收尾（弹出 IP、CS、PSW），绝不能写成普通子程序返回 RET。'
-    ],
-    diagramId: null,
-    calculations: [
-      {
-        title: 'INT 40H 中断向量表地址计算与写入布局核验',
-        steps: [
-          '8086 中断向量表固定位于内存最低端 0000:0000H ~ 0000:03FFH，共 256 个表项，每项占 4 字节',
-          '40H 号软中断的表项首偏移地址 = 40H × 4 = 100H（十进制验证：40H = 64，64 × 4 = 256 = 100H）',
-          '低 2 字节（0000:0100H ~ 0101H）写入 OFFSET INTRUP（中断服务程序入口段内偏移地址 IP）',
-          '高 2 字节（0000:0102H ~ 0103H）写入 SEG INTRUP（中断服务程序入口段基址 CS）',
-          '执行 INT 40H 时：CPU 自动压栈 PSW → CS → IP，清 IF=0、TF=0，查 0000:0100H 装入 IP/CS 转入 INTRUP；遇 IRET 时自动逆序弹栈 IP → CS → PSW 返回主程序'
-        ],
-        result: '向量表首址 = 0000:0100H；低字存 OFFSET INTRUP（IP），高字 +2 存 SEG INTRUP（CS）'
-      }
-    ],
-    codeVariants: [
-      {
-        variantId: 'textbook-corrected',
-        label: '教材 P266–267 完整主程序与中断服务程序（含原书笔误勘误）',
-        language: 'asm',
-        note: '重要勘误：教材 P266 原书主程序第 1 句误印为连写的 "PUSHDS"（缺少空格），且该行原注释误写为“关中断，开始建立中断向量”；正确指令为 PUSH DS，功能为“保护原数据段寄存器 DS”（真正关/开中断需另配 CLI / STI）。',
-        lines: [
-          { code: '        PUSH DS', comment: '主程序：保护原数据段寄存器 DS（勘误：教材 P266 误印为连写 "PUSHDS" 且误注为"关中断"）', highlight: true },
-          { code: '        MOV  AX, 0', comment: '准备将 0000H 送入 DS（8086 不能直接 MOV DS, 0，须借 AX 中转）' },
-          { code: '        MOV  DS, AX', comment: '置 DS = 0000H，使段基址指向内存最底端的中断向量表' },
-          { code: '        MOV  BX, 40H*4', comment: '计算 40H 号中断向量表项偏移地址：40H × 4 = 100H，送入 BX', highlight: true },
-          { code: '        MOV  AX, OFFSET INTRUP', comment: '取得中断服务程序 INTRUP 的 16 位段内偏移地址（IP）' },
-          { code: '        MOV  [BX], AX', comment: '将偏移地址写入向量表 0000:0100H~0101H（低 2 字节存 IP）', highlight: true },
-          { code: '        MOV  AX, SEG INTRUP', comment: '取得中断服务程序 INTRUP 的 16 位段基址（CS）' },
-          { code: '        MOV  [BX]+2, AX', comment: '将段基址写入向量表 0000:0102H~0103H（高 2 字节存 CS）', highlight: true },
-          { code: '        POP  DS', comment: '填表完毕，恢复主程序原来的数据段寄存器 DS' },
-          { code: '        INT  40H', comment: '主程序调用自定义 40H 号软中断，执行光标回车换行', highlight: true },
-          { code: 'INTRUP: PUSH AX', comment: '中断服务程序入口：保护现场，保存主程序的 AX' },
-          { code: '        PUSH DX', comment: '保护现场，保存主程序的 DX' },
-          { code: '        MOV  AH, 02H', comment: '选择 DOS 02H 号单字符显示功能（显示 DL 中的 ASCII 字符）' },
-          { code: '        MOV  DL, 0DH', comment: '将回车符 CR 的 ASCII 码（0DH，十进制 13）送入 DL', highlight: true },
-          { code: '        INT  21H', comment: '调用 DOS 系统中断，在屏幕输出回车符' },
-          { code: '        MOV  AH, 02H', comment: '再次选择 DOS 02H 号字符显示功能' },
-          { code: '        MOV  DL, 0AH', comment: '将换行符 LF 的 ASCII 码（0AH，十进制 10）送入 DL', highlight: true },
-          { code: '        INT  21H', comment: '调用 DOS 系统中断，在屏幕输出换行符' },
-          { code: '        POP  DX', comment: '恢复现场：严格按后进先出逆序，先弹出 DX' },
-          { code: '        POP  AX', comment: '恢复现场：再弹出 AX' },
-          { code: '        IRET', comment: '中断返回：依次弹出 IP、CS、PSW 返回主程序断点（绝不能写 RET！）', highlight: true }
-        ]
-      }
-    ],
-    pitfalls: [
-      '教材 P266 原书印刷勘误①：主程序第一句误印为连写的 "PUSHDS"（缺少空格），考场务必规范写成 "PUSH DS"！',
-      '教材 P266 原书注释勘误②：原书将该行注释误写为“关中断，开始建立中断向量”，实际 PUSH DS 只是保护原 DS；若题目要求防止修改向量表时被可屏蔽中断打断，才在填表前后加 CLI / STI。',
-      '段寄存器 DS 不能直接赋立即数 0，必须先 MOV AX, 0 再 MOV DS, AX；填完中断向量表后千万别忘 POP DS 恢复！',
-      '中断服务程序保护现场（PUSH AX / PUSH DX）与恢复现场（POP DX / POP AX）顺序必须严格相反，末尾必须用 IRET 而绝不能写成 RET。',
-      '回车符 CR = 0DH（13）、换行符 LF = 0AH（10），调用 DOS 02H 功能输出时切勿把 0DH 与 0AH 记混。'
-    ],
-    memorizeTips: [
-      '口诀：“主程存 DS 清零找 40H*4，先低 OFFSET 后高 +2 存 SEG，恢 DS 调 INT 40H；服务先保 AX/DX，02H 送 0DH 回车再送 0AH 换行，逆序出栈 IRET 归！”。',
-      '记 ASCII：回车 0DH（13）、换行 0AH（10），先回车再换行（CR + LF）。'
-    ]
-  });
-  global.MICRO_REVIEW_DATA.bigQuestions.push({
-    id: 'bq-07',
-    recitePoints: [
-      "`IR3` 对应类型 `0BH`。安装服务程序入口并开放 `IR3`，服务程序用 `IN AL, DX` 从 `240H` 读字符，遇回车 `0DH` 置结束标志，发 `EOI` 后 `IRET`。"
-    ],
-    tag: '第8章 PPT 例8.4',
-    priority: '防漏补充',
-    relatedChapter: 'ch08',
-    title: '【例 8.4】用 8259A 的 IR3 实现中断方式输入',
-    sourceRef: '第八章 PPT Slide 94–95（原题和接口图）',
-    problemStatement: '使用 PC/XT 机中 8259A 的 `IR3` 引脚申请中断，中断类型为 `0BH`。输入设备数据端口地址为 `240H`，8259A 端口为 `20H`、`21H`。编写完整的中断方式输入程序，以回车作为输入结束标记。',
-    ideaSteps: [
-      '课件提供题干和接口图。以下是根据题意整理的解题步骤。',
-      '输入设备将数据写入锁存器，同时置位请求触发器，向 `IR3` 提出请求。CPU 读 `240H` 时，输入缓冲器送出数据，读选通信号同时清除接口的请求触发器。',
-      '主程序设置 `0BH` 的中断服务程序入口，开放 8259A 的 `IR3`（将 `IMR` 第 3 位清零，保留其他屏蔽位），再开中断。主程序用结束标志判断回车是否已经输入。',
-      '服务程序先保护现场，经 `DX` 从 `240H` 读入字符。若为回车 `0DH`，置结束标志，否则保存字符。向 `20H` 发送一般 `EOI`，恢复现场后用 `IRET` 返回。'
-    ],
-    codeVariants: [],
-    pitfalls: [
-      '`240H` 大于 `FFH`，用 `MOV DX, 240H` 和 `IN AL, DX` 读取。课件未给出完整参考程序。'
-    ]
-  });
 })(typeof window !== 'undefined' ? window : globalThis);

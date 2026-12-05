@@ -1,5 +1,5 @@
 /**
- * 《微机原理与接口技术（第3版）》全书 15 幅高清内联 SVG 矢量图库
+ * 《微机原理与接口技术（第3版）》复习页内联 SVG 矢量图库
  * 全部使用语义 CSS 变量，自动适配亮色/暗色主题，零外部图片依赖
  */
 (function (global) {
@@ -59,54 +59,6 @@
       '</svg>';
   })();
 
-  /* 2. 8086 CPU 内部功能结构图（BIU 与 EU 并行流水线） */
-  SVGS['svg-8086-biu-eu'] =
-    '<svg viewBox="0 0 760 360" class="diagram-svg" role="img" aria-label="8086 CPU内部功能结构图">' +
-      defs('biu') +
-      /* 左侧 EU */
-      '<rect x="20" y="20" width="320" height="320" rx="12" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="2"/>' +
-      '<text x="180" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="var(--svg-primary)">执行部件 EU（专职译码与运算）</text>' +
-      '<rect x="40" y="64" width="130" height="128" rx="6" fill="var(--svg-box)" stroke="var(--svg-stroke)"/>' +
-      '<text x="105" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-text)">通用寄存器组</text>' +
-      '<text x="105" y="106" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-text)">AX (AH/AL) · BX</text>' +
-      '<text x="105" y="126" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-text)">CX (CH/CL) · DX</text>' +
-      '<text x="105" y="148" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-subtext)">SP · BP · SI · DI</text>' +
-      '<text x="105" y="172" text-anchor="middle" font-size="10.5" fill="var(--svg-accent)">8 个 16 位寄存器</text>' +
-      '<rect x="190" y="64" width="130" height="62" rx="6" fill="var(--svg-box)" stroke="var(--svg-stroke)"/>' +
-      '<text x="255" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-text)">EU 控制系统</text>' +
-      '<text x="255" y="108" text-anchor="middle" font-size="11" fill="var(--svg-subtext)">指令译码与微操作</text>' +
-      '<rect x="190" y="140" width="130" height="52" rx="6" fill="var(--svg-box-warm)" stroke="var(--svg-accent)"/>' +
-      '<text x="255" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-accent)">FLAGS (PSW)</text>' +
-      '<text x="255" y="180" text-anchor="middle" font-size="10.5" fill="var(--svg-subtext)">6 状态 + 3 控制位</text>' +
-      '<rect x="40" y="218" width="280" height="64" rx="8" fill="var(--svg-box)" stroke="var(--svg-primary)" stroke-width="1.8"/>' +
-      '<text x="180" y="244" text-anchor="middle" font-size="14" font-weight="700" fill="var(--svg-primary)">16 位算术逻辑单元 ALU</text>' +
-      '<text x="180" y="266" text-anchor="middle" font-size="11.5" fill="var(--svg-subtext)">配 16 位暂存器 · 完成加减/逻辑/移位</text>' +
-      '<text x="180" y="316" text-anchor="middle" font-size="11.5" fill="var(--svg-danger)">EU 不直接连外部总线，访存须委托 BIU</text>' +
-      /* 右侧 BIU */
-      '<rect x="410" y="20" width="330" height="320" rx="12" fill="var(--svg-box-warm)" stroke="var(--svg-accent)" stroke-width="2"/>' +
-      '<text x="575" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="var(--svg-accent)">总线接口部件 BIU（专职取指与访存）</text>' +
-      '<rect x="430" y="64" width="135" height="96" rx="6" fill="var(--svg-box)" stroke="var(--svg-stroke)"/>' +
-      '<text x="497" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-text)">段寄存器与 IP</text>' +
-      '<text x="497" y="106" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-primary)">CS · DS · SS · ES</text>' +
-      '<text x="497" y="128" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-danger)">IP (指令指针)</text>' +
-      '<text x="497" y="148" text-anchor="middle" font-size="10.5" fill="var(--svg-subtext)">提供段地址和指令偏移</text>' +
-      '<rect x="580" y="64" width="142" height="96" rx="6" fill="var(--svg-box)" stroke="var(--svg-accent)" stroke-width="1.6"/>' +
-      '<text x="651" y="90" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-accent)">20 位地址加法器</text>' +
-      '<text x="651" y="114" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--svg-text)">PA = 段×16 + 偏移</text>' +
-      '<text x="651" y="138" text-anchor="middle" font-size="10.5" fill="var(--svg-subtext)">形成物理地址</text>' +
-      '<rect x="430" y="178" width="292" height="58" rx="6" fill="var(--svg-box)" stroke="var(--svg-primary)" stroke-width="1.8"/>' +
-      '<text x="576" y="198" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-primary)">6 字节指令队列缓冲器（FIFO）</text>' +
-      '<text x="576" y="220" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--svg-subtext)">[ B1 | B2 | B3 | B4 | B5 | B6 ]</text>' +
-      '<rect x="430" y="252" width="292" height="44" rx="6" fill="var(--svg-box)" stroke="var(--svg-stroke)"/>' +
-      '<text x="576" y="279" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-text)">总线接口 ↔ 存储器与 I/O</text>' +
-      '<text x="576" y="320" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-success)">取指与执行可重叠</text>' +
-      /* 中间双向连线 */
-      '<line x1="430" y1="205" x2="326" y2="96" stroke="var(--svg-primary)" stroke-width="2.4" marker-end="url(#arr-biu)"/>' +
-      '<text x="375" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-primary)">送指令</text>' +
-      '<line x1="340" y1="250" x2="410" y2="250" stroke="var(--svg-accent)" stroke-width="2.4" marker-start="url(#arr-acc-biu)" marker-end="url(#arr-acc-biu)"/>' +
-      '<text x="375" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-accent)">数据/偏移</text>' +
-    '</svg>';
-
   /* 3. 8086 通用数据寄存器 16 位拆高低 8 位示意图 */
   SVGS['svg-reg-split'] = (function () {
     var regs = [
@@ -131,38 +83,6 @@
       '<text x="270" y="32" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-subtext)">bit 7 ~ bit 0</text>' +
       '<text x="352" y="32" font-size="12" font-weight="700" fill="var(--svg-subtext)">专用隐含/默认功能</text>' +
       rows +
-    '</svg>';
-  })();
-
-  /* 4. PSW 16 位标志寄存器位图（教材图 2.5） */
-  SVGS['svg-flags-16'] = (function () {
-    var bits = [
-      { b: 15, n: '-', t: 'u' }, { b: 14, n: '-', t: 'u' }, { b: 13, n: '-', t: 'u' }, { b: 12, n: '-', t: 'u' },
-      { b: 11, n: 'OF', t: 's' }, { b: 10, n: 'DF', t: 'c' }, { b: 9, n: 'IF', t: 'c' }, { b: 8, n: 'TF', t: 'c' },
-      { b: 7, n: 'SF', t: 's' }, { b: 6, n: 'ZF', t: 's' }, { b: 5, n: '-', t: 'u' }, { b: 4, n: 'AF', t: 's' },
-      { b: 3, n: '-', t: 'u' }, { b: 2, n: 'PF', t: 's' }, { b: 1, n: '-', t: 'u' }, { b: 0, n: 'CF', t: 's' }
-    ];
-    var cells = '';
-    for (var i = 0; i < 16; i++) {
-      var x = 20 + i * 45;
-      var item = bits[i];
-      var fill = item.t === 's' ? 'var(--svg-box-alt)' : (item.t === 'c' ? 'var(--svg-box-warm)' : 'var(--svg-bg)');
-      var stroke = item.t === 's' ? 'var(--svg-primary)' : (item.t === 'c' ? 'var(--svg-accent)' : 'var(--svg-muted-stroke)');
-      var txtCol = item.t === 's' ? 'var(--svg-primary)' : (item.t === 'c' ? 'var(--svg-accent)' : 'var(--svg-subtext)');
-      cells += '<text x="' + (x + 22) + '" y="36" text-anchor="middle" font-size="10.5" font-family="monospace" fill="var(--svg-subtext)">D' + item.b + '</text>' +
-        '<rect x="' + x + '" y="46" width="43" height="44" rx="4" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
-        '<text x="' + (x + 21.5) + '" y="73" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="' + txtCol + '">' + item.n + '</text>';
-    }
-    return '<svg viewBox="0 0 760 198" class="diagram-svg" role="img" aria-label="8086标志寄存器16位位图">' +
-      cells +
-      '<rect x="20" y="110" width="350" height="72" rx="8" fill="var(--svg-box-alt)" stroke="var(--svg-primary)"/>' +
-      '<text x="34" y="132" font-size="12.5" font-weight="700" fill="var(--svg-primary)">6 个状态标志（由 ALU 运算结果自动置位/复位）</text>' +
-      '<text x="34" y="152" font-size="11.5" fill="var(--svg-text)">OF(溢出·带符号) · SF(符号) · ZF(零标志)</text>' +
-      '<text x="34" y="170" font-size="11.5" fill="var(--svg-text)">AF(辅助进位·BCD) · PF(低8位偶校验) · CF(进/借位·无符号)</text>' +
-      '<rect x="390" y="110" width="350" height="72" rx="8" fill="var(--svg-box-warm)" stroke="var(--svg-accent)"/>' +
-      '<text x="404" y="132" font-size="12.5" font-weight="700" fill="var(--svg-accent)">3 个控制标志（由程序指令主动控制 CPU 行为）</text>' +
-      '<text x="404" y="152" font-size="11.5" fill="var(--svg-text)">DF(方向：CLD=0增 / STD=1减)</text>' +
-      '<text x="404" y="170" font-size="11.5" fill="var(--svg-text)">IF(中断允许：CLI=0关 / STI=1开) · TF(单步陷阱)</text>' +
     '</svg>';
   })();
 
@@ -191,49 +111,6 @@
       '<text x="560" y="142" font-size="11.5" fill="var(--svg-text)">• 段起始须被 16 整除</text>' +
       '<text x="560" y="164" font-size="11.5" fill="var(--svg-danger)">• 同一物理地址可有</text>' +
       '<text x="560" y="184" font-size="11.5" fill="var(--svg-danger)">  多种逻辑地址表示！</text>' +
-    '</svg>';
-
-  /* 6. 小端序内存存储布局图（教材图 3.1） */
-  SVGS['svg-little-endian'] =
-    '<svg viewBox="0 0 720 265" class="diagram-svg" role="img" aria-label="小端序内存存储布局图">' +
-      defs('le') +
-      '<text x="36" y="34" font-size="14" font-weight="700" fill="var(--svg-primary)">双字数据定义：VAR3 DD 12345678H</text>' +
-      /* 左侧 32位逻辑数据拆解 */
-      '<rect x="36" y="70" width="66" height="44" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="1.6"/>' +
-      '<text x="69" y="97" text-anchor="middle" font-size="14" font-weight="700" font-family="monospace" fill="var(--svg-primary)">12H</text>' +
-      '<text x="69" y="130" text-anchor="middle" font-size="11" fill="var(--svg-subtext)">最高字节</text>' +
-      '<rect x="102" y="70" width="66" height="44" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="1.6"/>' +
-      '<text x="135" y="97" text-anchor="middle" font-size="14" font-weight="700" font-family="monospace" fill="var(--svg-primary)">34H</text>' +
-      '<rect x="168" y="70" width="66" height="44" fill="var(--svg-box-warm)" stroke="var(--svg-accent)" stroke-width="1.6"/>' +
-      '<text x="201" y="97" text-anchor="middle" font-size="14" font-weight="700" font-family="monospace" fill="var(--svg-accent)">56H</text>' +
-      '<rect x="234" y="70" width="66" height="44" fill="var(--svg-box-warm)" stroke="var(--svg-accent)" stroke-width="2"/>' +
-      '<text x="267" y="97" text-anchor="middle" font-size="14" font-weight="700" font-family="monospace" fill="var(--svg-accent)">78H</text>' +
-      '<text x="267" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">最低字节</text>' +
-      '<rect x="36" y="160" width="264" height="72" rx="8" fill="var(--svg-box)" stroke="var(--svg-accent)"/>' +
-      '<text x="50" y="186" font-size="13" font-weight="700" fill="var(--svg-accent)">小端序铁律（8086）</text>' +
-      '<text x="50" y="208" font-size="12" fill="var(--svg-text)">低字节 → 存入低地址单元</text>' +
-      '<text x="50" y="224" font-size="12" fill="var(--svg-text)">高字节 → 存入高地址单元</text>' +
-      /* 右侧内存字节单元 */
-      '<text x="415" y="34" font-size="12.5" font-weight="700" fill="var(--svg-subtext)">偏移地址</text>' +
-      '<text x="545" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-subtext)">内存单元 (1 Byte)</text>' +
-      '<rect x="480" y="48" width="130" height="42" fill="var(--svg-box-warm)" stroke="var(--svg-accent)" stroke-width="2"/>' +
-      '<text x="466" y="74" text-anchor="end" font-size="12" font-family="monospace" fill="var(--svg-accent)">BASE+0 (低)</text>' +
-      '<text x="545" y="75" text-anchor="middle" font-size="15" font-weight="700" font-family="monospace" fill="var(--svg-accent)">78H</text>' +
-      '<rect x="480" y="90" width="130" height="42" fill="var(--svg-box-warm)" stroke="var(--svg-accent)"/>' +
-      '<text x="466" y="116" text-anchor="end" font-size="12" font-family="monospace" fill="var(--svg-subtext)">BASE+1</text>' +
-      '<text x="545" y="117" text-anchor="middle" font-size="15" font-weight="700" font-family="monospace" fill="var(--svg-accent)">56H</text>' +
-      '<rect x="480" y="132" width="130" height="42" fill="var(--svg-box-alt)" stroke="var(--svg-primary)"/>' +
-      '<text x="466" y="158" text-anchor="end" font-size="12" font-family="monospace" fill="var(--svg-subtext)">BASE+2</text>' +
-      '<text x="545" y="159" text-anchor="middle" font-size="15" font-weight="700" font-family="monospace" fill="var(--svg-primary)">34H</text>' +
-      '<rect x="480" y="174" width="130" height="42" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="1.8"/>' +
-      '<text x="466" y="200" text-anchor="end" font-size="12" font-family="monospace" fill="var(--svg-primary)">BASE+3 (高)</text>' +
-      '<text x="545" y="201" text-anchor="middle" font-size="15" font-weight="700" font-family="monospace" fill="var(--svg-primary)">12H</text>' +
-      /* 地址递增箭头 */
-      '<line x1="650" y1="54" x2="650" y2="212" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arr-le)"/>' +
-      '<text x="662" y="136" font-size="12" fill="var(--svg-subtext)">高地址</text>' +
-      /* 映射弧线 */
-      '<path d="M 300 92 C 350 92, 355 68, 412 68" fill="none" stroke="var(--svg-accent)" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-acc-le)"/>' +
-      '<text x="545" y="242" text-anchor="middle" font-size="11.5" fill="var(--svg-subtext)">低字 5678H 存 BASE+0~1 · 高字 1234H 存 BASE+2~3</text>' +
     '</svg>';
 
   /* 7. 堆栈高→低地址生长与【例 4.4】SP 变化过程图 */
@@ -421,34 +298,6 @@
     '</svg>';
   })();
 
-  /* 10. 8086 内部中断（5 类）与外部中断（2 类）分类树 */
-  SVGS['svg-interrupt-tree'] =
-    '<svg viewBox="0 0 760 310" class="diagram-svg" role="img" aria-label="8086中断系统分类树">' +
-      defs('itr') +
-      '<rect x="265" y="16" width="230" height="42" rx="8" fill="var(--svg-primary)" stroke="var(--svg-primary)"/>' +
-      '<text x="380" y="42" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">8086 的中断分类</text>' +
-      '<polyline points="380,58 380,76 190,76 190,94" fill="none" stroke="var(--svg-stroke)" stroke-width="1.8" marker-end="url(#arr-itr)"/>' +
-      '<polyline points="380,58 380,76 575,76 575,94" fill="none" stroke="var(--svg-stroke)" stroke-width="1.8" marker-end="url(#arr-itr)"/>' +
-      /* 内部中断 */
-      '<rect x="50" y="98" width="280" height="36" rx="6" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="1.8"/>' +
-      '<text x="190" y="121" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--svg-primary)">内部中断（不受 IF 屏蔽）</text>' +
-      '<rect x="30" y="152" width="320" height="140" rx="8" fill="var(--svg-box)" stroke="var(--svg-primary)"/>' +
-      '<text x="46" y="176" font-size="12.5" fill="var(--svg-text)">1. 除法错中断（类型号 0，除数为 0 或商溢出）</text>' +
-      '<text x="46" y="200" font-size="12.5" fill="var(--svg-text)">2. 单步中断（类型号 1，TF = 1 触发调试）</text>' +
-      '<text x="46" y="224" font-size="12.5" fill="var(--svg-text)">3. 断点中断（类型号 3，单字节指令 INT 3）</text>' +
-      '<text x="46" y="248" font-size="12.5" fill="var(--svg-text)">4. 溢出中断（类型号 4，INTO 且 OF = 1）</text>' +
-      '<text x="46" y="272" font-size="12.5" font-weight="700" fill="var(--svg-primary)">5. 指令中断 INT n（n = 0 ~ 255 任意类型）</text>' +
-      /* 外部中断 */
-      '<rect x="435" y="98" width="280" height="36" rx="6" fill="var(--svg-box-warm)" stroke="var(--svg-accent)" stroke-width="1.8"/>' +
-      '<text x="575" y="121" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--svg-accent)">外部中断（硬件中断 · 来自外部引脚）</text>' +
-      '<rect x="405" y="152" width="335" height="62" rx="8" fill="var(--svg-box)" stroke="var(--svg-danger)" stroke-width="1.6"/>' +
-      '<text x="421" y="176" font-size="13" font-weight="700" fill="var(--svg-danger)">① 非屏蔽中断 NMI（固定类型号 2）</text>' +
-      '<text x="421" y="198" font-size="12" fill="var(--svg-text)">上升沿触发 · 不受 IF 屏蔽</text>' +
-      '<rect x="405" y="226" width="335" height="66" rx="8" fill="var(--svg-box)" stroke="var(--svg-accent)" stroke-width="1.6"/>' +
-      '<text x="421" y="250" font-size="13" font-weight="700" fill="var(--svg-accent)">② 可屏蔽中断 INTR（高电平 · 受 IF 控制）</text>' +
-      '<text x="421" y="272" font-size="12" fill="var(--svg-text)">IF=1 时允许响应</text>' +
-    '</svg>';
-
   /* 11. 8259A 三个重点寄存器 */
   SVGS['svg-8259a-flow'] = (function () {
     var labels = [
@@ -540,85 +389,6 @@
       '<path d="M 448 342 V 377 H 405" fill="none" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arr-t5)"/>' +
       '<rect x="160" y="354" width="240" height="46" rx="7" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="2"/>' +
       '<text x="280" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="var(--svg-text)">KS2：AX 留大数，BX 留小数</text>' +
-    '</svg>';
-
-  /* 14. 两片 8259A 级联连线图（图 8.13，PC/AT 主 20H/21H + 从 A0H/A1H） */
-  SVGS['svg-8259a-cascade'] =
-    '<svg viewBox="0 0 760 320" class="diagram-svg" role="img" aria-label="图8.13 两片8259A级联连线图">' +
-      defs('cas') +
-      '<text x="380" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="var(--svg-primary)">【图 8.13】两片 8259A 级联系统（共管理 15 级硬件中断 · 从片 INT 接主片 IR2）</text>' +
-      /* 8086 CPU */
-      '<rect x="24" y="64" width="128" height="196" rx="8" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="2"/>' +
-      '<text x="88" y="138" text-anchor="middle" font-size="16" font-weight="800" fill="var(--svg-primary)">8086</text>' +
-      '<text x="88" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="var(--svg-primary)">CPU</text>' +
-      '<text x="142" y="96" text-anchor="end" font-size="11" font-family="monospace" fill="var(--svg-accent)">INTR</text>' +
-      '<text x="142" y="128" text-anchor="end" font-size="11" font-family="monospace" fill="var(--svg-primary)">INTĀ</text>' +
-      '<text x="142" y="232" text-anchor="end" font-size="11" font-family="monospace" fill="var(--svg-text)">D7~D0</text>' +
-      /* 主片 8259A */
-      '<rect x="234" y="58" width="194" height="190" rx="8" fill="var(--svg-box)" stroke="var(--svg-primary)" stroke-width="2.2"/>' +
-      '<text x="331" y="82" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--svg-primary)">主片 8259A（Master）</text>' +
-      '<text x="331" y="102" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-subtext)">端口：20H / 21H</text>' +
-      '<text x="331" y="122" text-anchor="middle" font-size="11.5" font-weight="700" font-family="monospace" fill="var(--svg-danger)">SP̄/EN̄ = +5V (高)</text>' +
-      '<text x="331" y="144" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--svg-text)">ICW3 = 04H (D2=1)</text>' +
-      '<text x="331" y="164" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--svg-text)">ICW2 = 08H (IRQ0~7)</text>' +
-      '<text x="244" y="96" font-size="11" font-family="monospace" fill="var(--svg-accent)">INT</text>' +
-      '<text x="244" y="128" font-size="11" font-family="monospace" fill="var(--svg-primary)">INTĀ</text>' +
-      '<text x="418" y="196" text-anchor="end" font-size="11" font-weight="700" font-family="monospace" fill="var(--svg-danger)">IR2</text>' +
-      '<text x="418" y="226" text-anchor="end" font-size="11" font-family="monospace" fill="var(--svg-primary)">CAS0~2 (出)</text>' +
-      /* 从片 8259A */
-      '<rect x="520" y="58" width="212" height="190" rx="8" fill="var(--svg-box-warm)" stroke="var(--svg-accent)" stroke-width="2.2"/>' +
-      '<text x="626" y="82" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--svg-accent)">从片 8259A（Slave）</text>' +
-      '<text x="626" y="102" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-subtext)">端口：A0H / A1H</text>' +
-      '<text x="626" y="122" text-anchor="middle" font-size="11.5" font-weight="700" font-family="monospace" fill="var(--svg-danger)">SP̄/EN̄ = GND (低)</text>' +
-      '<text x="626" y="144" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--svg-text)">ICW3 = 02H (接主IR2)</text>' +
-      '<text x="626" y="164" text-anchor="middle" font-size="11" font-family="monospace" fill="var(--svg-text)">ICW2 = 70H (IRQ8~15)</text>' +
-      '<text x="530" y="196" font-size="11" font-weight="700" font-family="monospace" fill="var(--svg-danger)">INT</text>' +
-      '<text x="530" y="226" font-size="11" font-family="monospace" fill="var(--svg-primary)">CAS0~2 (入)</text>' +
-      /* CPU ↔ 主/从连线 */
-      '<line x1="234" y1="92" x2="158" y2="92" stroke="var(--svg-accent)" stroke-width="2" marker-end="url(#arr-acc-cas)"/>' +
-      '<line x1="152" y1="124" x2="228" y2="124" stroke="var(--svg-primary)" stroke-width="2" marker-end="url(#arr-cas)"/>' +
-      '<polyline points="190,124 190,42 626,42 626,56" fill="none" stroke="var(--svg-primary)" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-cas)"/>' +
-      '<text x="412" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-primary)">INTĀ 同时发往主片与从片</text>' +
-      /* 红线：从片 INT → 主片 IR2 */
-      '<line x1="520" y1="192" x2="434" y2="192" stroke="var(--svg-danger)" stroke-width="2.6" marker-end="url(#arr-red-cas)"/>' +
-      '<text x="476" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-danger)">INT → IR2</text>' +
-      /* CAS0~2 级联线 */
-      '<line x1="428" y1="222" x2="514" y2="222" stroke="var(--svg-primary)" stroke-width="2.4" marker-end="url(#arr-cas)"/>' +
-      '<text x="474" y="240" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-primary)">CAS0~CAS2</text>' +
-      /* 底部数据总线 */
-      '<line x1="152" y1="278" x2="720" y2="278" stroke="var(--svg-stroke)" stroke-width="3"/>' +
-      '<line x1="331" y1="248" x2="331" y2="278" stroke="var(--svg-stroke)" stroke-width="2"/>' +
-      '<line x1="626" y1="248" x2="626" y2="278" stroke="var(--svg-stroke)" stroke-width="2"/>' +
-      '<text x="440" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-text)">共用数据总线 D7~D0（第 2 个 INTĀ 时由从片送上自己的中断类型号）</text>' +
-    '</svg>';
-
-  /* 15. 例 8.1：8259A 完全嵌套中断响应与优先级抢占过程 */
-  SVGS['svg-ex8-1-nesting'] =
-    '<svg viewBox="0 0 760 286" class="diagram-svg" role="img" aria-label="例8.1：主程序进入IR2，嵌套IR1，返回IR2，随后响应挂起的IR4，嵌套IR3，返回IR4，再回主程序">' +
-      defs('nst') +
-      '<text x="380" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="var(--svg-primary)">例 8.1：8259A 完全嵌套响应时序</text>' +
-      '<path d="M 108 67 H 719" fill="none" stroke="var(--svg-stroke)" stroke-width="1.5" marker-end="url(#arr-nst)"/>' +
-      '<text x="729" y="72" font-size="12" fill="var(--svg-text)">时间</text>' +
-      '<g font-size="14" font-weight="700" fill="var(--svg-text)">' +
-        '<text x="18" y="110">主程序</text>' +
-        '<text x="18" y="160">IR2 / IR4</text>' +
-        '<text x="18" y="210">IR1 / IR3</text>' +
-      '</g>' +
-      '<path d="M 108 105 H 150 V 155 H 222 V 205 H 311 V 155 H 383 H 460 V 205 H 550 V 155 H 638 V 105 H 711" fill="none" stroke="var(--svg-primary)" stroke-width="3" marker-end="url(#arr-nst)"/>' +
-      '<circle cx="383" cy="155" r="4" fill="var(--svg-accent)"/>' +
-      '<g text-anchor="middle" font-size="12.5" fill="var(--svg-text)">' +
-        '<text x="159" y="94">IR2、IR4 同时请求</text>' +
-        '<text x="184" y="145">IR2 先响应</text>' +
-        '<text x="264" y="195">IR1 嵌套</text>' +
-        '<text x="350" y="145">IR2 续完</text>' +
-        '<text x="420" y="145">IR4 响应</text>' +
-        '<text x="503" y="195">IR3 嵌套</text>' +
-        '<text x="594" y="145">IR4 续完</text>' +
-        '<text x="682" y="94">继续主程序</text>' +
-        '<text x="383" y="179">IR2 发 EOI，IR4 从挂起转为响应</text>' +
-        '<text x="380" y="235">IR1、IR3 分别以 IRET 返回被打断的 IR2、IR4。</text>' +
-        '<text x="380" y="258">各服务程序以 STI 开中断，更高优先级才可嵌套。</text>' +
-      '</g>' +
     '</svg>';
 
   /* 兼容别名映射（确保 schema 与教学稿中全部图 ID 100% 命中） */

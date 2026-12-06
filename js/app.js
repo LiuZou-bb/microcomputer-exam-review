@@ -64,6 +64,7 @@
   var state = loadProgress();
   var mcqFilter = { chapter: '全部', status: 'all' };
   var shuffledMcqOrder = null;
+  var shuffledMcqOptions = new Map();
   var memFilter = { level: 'all', chapter: '全部', mcqStatus: 'all', showAnswerPeek: false };
   var bqMaskMode = {}; // { 'bq-01': 'normal' | 'hide-code' | 'hide-comment' }
 
@@ -605,9 +606,21 @@
   function renderMcqOrderControls(count) {
     return '<div class="filter-row">' +
       '<button type="button" class="btn-secondary" data-action="shuffle-mcq"' +
-        (count < 2 ? ' disabled' : '') + '>乱序出题</button>' +
+        (count < 1 ? ' disabled' : '') + '>乱序出题</button>' +
       (shuffledMcqOrder ? '<button type="button" class="btn-secondary" data-action="restore-mcq-order">恢复原顺序</button>' : '') +
     '</div>';
+  }
+
+  function shuffleItems(items) {
+    var result = items.slice();
+    for (var i = result.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    if (result.length > 1 && result.every(function (item, index) { return item === items[index]; })) {
+      [result[0], result[1]] = [result[1], result[0]];
+    }
+    return result;
   }
 
   function shuffleVisibleMcq(visibleIds) {
@@ -618,16 +631,30 @@
       positions.push(index);
       return true;
     });
-    if (visible.length < 2) return;
-    for (var i = visible.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      [visible[i], visible[j]] = [visible[j], visible[i]];
-    }
-    if (visible.every(function (item, index) { return item === order[positions[index]]; })) {
-      [visible[0], visible[1]] = [visible[1], visible[0]];
-    }
-    positions.forEach(function (position, index) { order[position] = visible[index]; });
+    if (!visible.length) return;
+    visible.forEach(function (item) {
+      shuffledMcqOptions.set(item.id, shuffleItems(shuffledMcqOptions.get(item.id) || item.options || []));
+    });
+    var shuffled = shuffleItems(visible);
+    positions.forEach(function (position, index) { order[position] = shuffled[index]; });
     shuffledMcqOrder = order;
+  }
+
+  function getMcqPresentation(item) {
+    var reordered = shuffledMcqOptions.get(item.id);
+    var options = (reordered || item.options || []).map(function (text, index) {
+      text = text.trim();
+      var original = text.charAt(0).toUpperCase();
+      var label = reordered ? String.fromCharCode(65 + index) : original;
+      return { original: original, label: label, text: label + text.slice(1) };
+    });
+    var correct = options.find(function (option) { return option.original === item.answer; });
+    var mapping = reordered && options.some(function (option) { return option.label !== option.original; })
+      ? '<div>课件原编号 → 当前选项：' + options.slice().sort(function (a, b) {
+          return a.original.localeCompare(b.original);
+        }).map(function (option) { return escapeHtml(option.original + ' → ' + option.label); }).join('，') + '</div>'
+      : '';
+    return { options: options, answer: correct ? correct.label : item.answer, mapping: mapping };
   }
 
   function renderPptMcqSection() {
@@ -698,19 +725,21 @@
     var isRight = answered && userAns === it.answer;
     var isBm = state.pptMcq.bookmarkedIds.indexOf(it.id) >= 0;
 
-    var optsHtml = (it.options || []).map(function (opt) {
-      var val = opt.trim().charAt(0).toUpperCase();
+    var presentation = getMcqPresentation(it);
+    var optsHtml = presentation.options.map(function (opt) {
+      var val = opt.original;
       var cls = 'quiz-opt-btn';
       if (answered) {
         if (val === it.answer) cls += ' opt-correct';
         else if (val === userAns) cls += ' opt-wrong';
       }
-      return '<button type="button" class="' + cls + '" data-action="answer-ppt-mcq" data-id="' + escapeHtml(it.id) + '" data-val="' + escapeHtml(val) + '">' + formatInline(opt) + '</button>';
+      return '<button type="button" class="' + cls + '" data-action="answer-ppt-mcq" data-id="' + escapeHtml(it.id) + '" data-val="' + escapeHtml(val) + '">' + formatInline(opt.text) + '</button>';
     }).join('');
 
     var analysisHtml = answered ? (
       '<div class="quiz-analysis">' +
-        '<strong>' + (isRight ? '回答正确！' : '回答错误，正确答案：' + escapeHtml(it.answer)) + '</strong>' +
+        '<strong>' + (isRight ? '回答正确！' : '回答错误，正确答案：' + escapeHtml(presentation.answer)) + '</strong>' +
+        presentation.mapping +
         (it.examNote ? ' <span class="priority-badge prio-core">' + escapeHtml(it.examNote) + '</span>' : '') +
         '<div style="margin-top:5px;">' + formatInline(it.analysis || '') + '</div>' +
       '</div>'
@@ -876,8 +905,9 @@
     var isRight = answered && userAns === it.answer;
     var aid = (MEM_DATA.mcqAids && MEM_DATA.mcqAids[it.id]) || null;
 
-    var optsHtml = (it.options || []).map(function (opt) {
-      var val = opt.trim().charAt(0).toUpperCase();
+    var presentation = getMcqPresentation(it);
+    var optsHtml = presentation.options.map(function (opt) {
+      var val = opt.original;
       var cls = 'quiz-opt-btn';
       if (answered) {
         if (val === it.answer) cls += ' opt-correct';
@@ -885,21 +915,21 @@
       } else if (memFilter.showAnswerPeek && val === it.answer) {
         cls += ' opt-correct';
       }
-      return '<button type="button" class="' + cls + '" data-action="mem-answer-mcq" data-id="' + escapeHtml(it.id) + '" data-val="' + escapeHtml(val) + '">' + formatInline(opt) + '</button>';
+      return '<button type="button" class="' + cls + '" data-action="mem-answer-mcq" data-id="' + escapeHtml(it.id) + '" data-val="' + escapeHtml(val) + '">' + formatInline(opt.text) + '</button>';
     }).join('');
 
     // 选择题不需要理解，选完只直接反馈对错与正确答案
     var fbHtml = answered
       ? '<div class="mem-mcq-feedback ' + (isRight ? 'ok' : 'err') + '">' +
-          (isRight ? '✓ 选对了！正确答案：' + escapeHtml(it.answer) : '✗ 记错啦，正确答案是：' + escapeHtml(it.answer)) +
+          (isRight ? '✓ 选对了！正确答案：' + escapeHtml(presentation.answer) : '✗ 记错啦，正确答案是：' + escapeHtml(presentation.answer)) +
         '</div>'
       : (memFilter.showAnswerPeek
-          ? '<div class="mem-peek-answer">速记答案：' + escapeHtml(it.answer) + '</div>'
+          ? '<div class="mem-peek-answer">速记答案：' + escapeHtml(presentation.answer) + '</div>'
           : '');
 
     var aidHtml = aid
-      ? '<span class="mem-cue-pill">题眼：' + escapeHtml(aid.cue) + '</span>' + formatInline(aid.trick)
-      : '直接记住题干关键词并锁定答案：<strong>' + escapeHtml(it.answer) + '</strong>。';
+      ? presentation.mapping + '<span class="mem-cue-pill">题眼：' + escapeHtml(aid.cue) + '</span>' + formatInline(aid.trick)
+      : '直接记住题干关键词并锁定答案：<strong>' + escapeHtml(presentation.answer) + '</strong>。';
 
     return '<article id="mem-mcq-' + escapeHtml(it.id) + '" class="quiz-card' + (answered ? (isRight ? ' status-correct' : ' status-wrong') : '') + '">' +
       '<div class="quiz-q-header">' +
@@ -1278,6 +1308,7 @@
         shuffleVisibleMcq(visibleIds);
       } else {
         shuffledMcqOrder = null;
+        shuffledMcqOptions.clear();
       }
       renderPptMcqSection();
       if (memoryContainer) renderMemoryMode();

@@ -14,6 +14,7 @@
     bigQuestions: []
   };
   var SVGS = global.MICRO_SVGS || {};
+  var MEM_DATA = global.MICRO_MEMORY_DATA || { knowledgeMeta: {}, mcqAids: {}, bqAids: {} };
   var STORAGE_KEY = DATA.progressStorageKey || 'micro_review_v1_progress';
 
   /* ==================== 本地进度状态管理 ==================== */
@@ -25,7 +26,7 @@
       chapterQuizzes: {},
       pptMcq: { answers: {}, wrongIds: [], bookmarkedIds: [] },
       bigQuestions: { masteredIds: [], preferredVariant: {} },
-      uiPrefs: { theme: 'light', showReciteMask: false }
+      uiPrefs: { theme: 'light', showReciteMask: false, viewMode: 'review' }
     };
   }
 
@@ -51,7 +52,8 @@
         },
         uiPrefs: {
           theme: parsed.uiPrefs && parsed.uiPrefs.theme === 'dark' ? 'dark' : 'light',
-          showReciteMask: Boolean(parsed.uiPrefs && parsed.uiPrefs.showReciteMask)
+          showReciteMask: Boolean(parsed.uiPrefs && parsed.uiPrefs.showReciteMask),
+          viewMode: parsed.uiPrefs && parsed.uiPrefs.viewMode === 'memory' ? 'memory' : 'review'
         }
       };
     } catch (err) {
@@ -61,6 +63,7 @@
 
   var state = loadProgress();
   var mcqFilter = { chapter: '全部', status: 'all' };
+  var memFilter = { level: 'all', chapter: '全部', mcqStatus: 'all', showAnswerPeek: false };
   var bqMaskMode = {}; // { 'bq-01': 'normal' | 'hide-code' | 'hide-comment' }
 
   function saveProgress() {
@@ -240,25 +243,54 @@
   function renderSidebarNav() {
     var ul = doc.getElementById('nav-list-main');
     if (!ul) return;
-    var html = '<li><a href="#sec-overview" class="nav-link active" data-target="sec-overview">' +
-      '<span class="nav-link-main"><span>复习总览与勘误</span><span class="nav-link-sub">进度仪表盘 · 必看勘误</span></span>' +
-      '</a></li>';
+    var isMem = state.uiPrefs.viewMode === 'memory';
+    var specialMcq = doc.querySelector('.nav-link-special');
+    var specialBq = doc.querySelector('.nav-link-bottom');
 
-    var chs = DATA.chapters || [];
-    for (var i = 0; i < chs.length; i++) {
-      var ch = chs[i];
-      var total = (ch.cards || []).length;
-      var done = (ch.cards || []).filter(function (c) { return state.masteredCards.indexOf(c.id) >= 0; }).length;
-      var badgeCls = total > 0 && done === total ? 'nav-count-badge badge-done' : 'nav-count-badge';
-      html += '<li><a href="#' + escapeHtml(ch.id) + '" class="nav-link" data-target="' + escapeHtml(ch.id) + '">' +
-        '<span class="nav-link-main">' +
-          '<span>' + escapeHtml(ch.label) + ' · ' + escapeHtml(ch.title) + '</span>' +
-          '<span class="nav-link-sub">' + escapeHtml(ch.importance || '') + '</span>' +
-        '</span>' +
-        '<span class="' + badgeCls + '" id="nav-cnt-' + escapeHtml(ch.id) + '">' + done + '/' + total + '</span>' +
-      '</a></li>';
+    if (isMem) {
+      var allCards = getAllCards();
+      var kMeta = MEM_DATA.knowledgeMeta || {};
+      var easyCards = allCards.filter(function (c) { return (kMeta[c.id] && kMeta[c.id].level) === 'easy'; });
+      var hardCards = allCards.filter(function (c) { return (kMeta[c.id] && kMeta[c.id].level) !== 'easy'; });
+      var easyDone = easyCards.filter(function (c) { return state.masteredCards.indexOf(c.id) >= 0; }).length;
+      var hardDone = hardCards.filter(function (c) { return state.masteredCards.indexOf(c.id) >= 0; }).length;
+
+      ul.innerHTML =
+        '<li><a href="#mem-overview" class="nav-link active" data-target="mem-overview">' +
+          '<span class="nav-link-main"><span>记忆模式总览</span><span class="nav-link-sub">难易二分类 · 速记冲刺</span></span>' +
+        '</a></li>' +
+        '<li><a href="#mem-easy-sec" class="nav-link" data-target="mem-easy-sec">' +
+          '<span class="nav-link-main"><span>易记知识点</span><span class="nav-link-sub">概念直白 · 优先拿分</span></span>' +
+          '<span class="nav-count-badge' + (easyDone === easyCards.length && easyCards.length ? ' badge-done' : '') + '">' + easyDone + '/' + easyCards.length + '</span>' +
+        '</a></li>' +
+        '<li><a href="#mem-hard-sec" class="nav-link" data-target="mem-hard-sec">' +
+          '<span class="nav-link-main"><span>难记知识点</span><span class="nav-link-sub">公式计算 · 原文画图</span></span>' +
+          '<span class="nav-count-badge' + (hardDone === hardCards.length && hardCards.length ? ' badge-done' : '') + '">' + hardDone + '/' + hardCards.length + '</span>' +
+        '</a></li>';
+      if (specialMcq) { specialMcq.setAttribute('href', '#mem-mcq-sec'); specialMcq.setAttribute('data-target', 'mem-mcq-sec'); }
+      if (specialBq) { specialBq.setAttribute('href', '#mem-bq-sec'); specialBq.setAttribute('data-target', 'mem-bq-sec'); }
+    } else {
+      var html = '<li><a href="#sec-overview" class="nav-link active" data-target="sec-overview">' +
+        '<span class="nav-link-main"><span>复习总览与勘误</span><span class="nav-link-sub">进度仪表盘 · 必看勘误</span></span>' +
+        '</a></li>';
+      var chs = DATA.chapters || [];
+      for (var i = 0; i < chs.length; i++) {
+        var ch = chs[i];
+        var total = (ch.cards || []).length;
+        var done = (ch.cards || []).filter(function (c) { return state.masteredCards.indexOf(c.id) >= 0; }).length;
+        var badgeCls = total > 0 && done === total ? 'nav-count-badge badge-done' : 'nav-count-badge';
+        html += '<li><a href="#' + escapeHtml(ch.id) + '" class="nav-link" data-target="' + escapeHtml(ch.id) + '">' +
+          '<span class="nav-link-main">' +
+            '<span>' + escapeHtml(ch.label) + ' · ' + escapeHtml(ch.title) + '</span>' +
+            '<span class="nav-link-sub">' + escapeHtml(ch.importance || '') + '</span>' +
+          '</span>' +
+          '<span class="' + badgeCls + '" id="nav-cnt-' + escapeHtml(ch.id) + '">' + done + '/' + total + '</span>' +
+        '</a></li>';
+      }
+      ul.innerHTML = html;
+      if (specialMcq) { specialMcq.setAttribute('href', '#sec-ppt-mcq'); specialMcq.setAttribute('data-target', 'sec-ppt-mcq'); }
+      if (specialBq) { specialBq.setAttribute('href', '#sec-big-questions'); specialBq.setAttribute('data-target', 'sec-big-questions'); }
     }
-    ul.innerHTML = html;
 
     var mcqCount = (DATA.pptMcqBank && DATA.pptMcqBank.items) ? DATA.pptMcqBank.items.length : 0;
     var bqCount = (DATA.bigQuestions || []).length;
@@ -753,6 +785,238 @@
     container.innerHTML = banner + bqs.map(renderBigQuestionCard).join('');
   }
 
+  /* ==================== 记忆模式渲染引擎（知识点按难/易两类 · 选择题纯记题选答案 · 辅助记忆默认折叠） ==================== */
+  function renderMemoryAidBox(title, bodyHtml) {
+    // 严格不加 open 属性，确保所有辅助记忆默认折叠
+    return '<details class="mem-aid-box">' +
+      '<summary>' + escapeHtml(title || '辅助记忆（点击展开）') + '</summary>' +
+      '<div class="mem-aid-content">' + bodyHtml + '</div>' +
+    '</details>';
+  }
+
+  function renderMemoryKnowledgeCard(card, chapterLabel, level) {
+    var isMastered = state.masteredCards.indexOf(card.id) >= 0;
+    var kMeta = (MEM_DATA.knowledgeMeta && MEM_DATA.knowledgeMeta[card.id]) || {};
+    var points = Array.isArray(card.recitePoints) ? card.recitePoints : [];
+    var quotes = Array.isArray(card.verbatimQuotes) ? card.verbatimQuotes : [];
+    var aidText = kMeta.aid || ((card.memoryTips && card.memoryTips[0]) || '结合上方必背要点关键词反复过两遍即可记住。');
+    var diffBadge = level === 'easy'
+      ? '<span class="mem-diff-badge mem-diff-easy">易</span>'
+      : '<span class="mem-diff-badge mem-diff-hard">难</span>';
+
+    var bodyHtml = '';
+    if (points.length) {
+      bodyHtml += '<ul class="mem-recite-list">' + points.map(function (p) {
+        return '<li class="recite-mask">' + formatInline(p) + '</li>';
+      }).join('') + '</ul>';
+    }
+    if (quotes.length) {
+      bodyHtml += quotes.map(function (q) {
+        return '<div class="verbatim-box" style="margin:6px 0 2px;">' +
+          '<div class="verbatim-label">' + escapeHtml(q.label || '教材必背原文') + '</div>' +
+          '<div class="verbatim-text recite-mask">' + formatInline(q.text) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+    if (!bodyHtml) {
+      bodyHtml = '<ul class="mem-recite-list"><li class="recite-mask">' + formatInline(card.summary || card.title) + '</li></ul>';
+    }
+
+    return '<article id="mem-card-' + escapeHtml(card.id) + '" class="mem-kp-card' + (isMastered ? ' is-mastered' : '') + '">' +
+      '<div class="mem-kp-head">' +
+        '<div class="mem-kp-title-wrap">' +
+          diffBadge +
+          '<span class="card-id-tag">' + escapeHtml(chapterLabel) + '</span>' +
+          '<h4 class="mem-kp-title">' + escapeHtml(card.title) + '</h4>' +
+        '</div>' +
+        '<button type="button" class="master-check-btn' + (isMastered ? ' active' : '') + '" data-action="mem-toggle-card" data-id="' + escapeHtml(card.id) + '">' + (isMastered ? '✓ 已记住' : '标记记住') + '</button>' +
+      '</div>' +
+      bodyHtml +
+      renderMemoryAidBox('辅助记忆（口诀与速记钩子，默认折叠）', formatInline(aidText)) +
+    '</article>';
+  }
+
+  function renderMemoryMcqItem(it) {
+    var userAns = state.pptMcq.answers[it.id];
+    var answered = Boolean(userAns);
+    var isRight = answered && userAns === it.answer;
+    var aid = (MEM_DATA.mcqAids && MEM_DATA.mcqAids[it.id]) || null;
+
+    var optsHtml = (it.options || []).map(function (opt) {
+      var val = opt.trim().charAt(0).toUpperCase();
+      var cls = 'quiz-opt-btn';
+      if (answered) {
+        if (val === it.answer) cls += ' opt-correct';
+        else if (val === userAns) cls += ' opt-wrong';
+      } else if (memFilter.showAnswerPeek && val === it.answer) {
+        cls += ' opt-correct';
+      }
+      return '<button type="button" class="' + cls + '" data-action="mem-answer-mcq" data-id="' + escapeHtml(it.id) + '" data-val="' + escapeHtml(val) + '">' + formatInline(opt) + '</button>';
+    }).join('');
+
+    // 选择题不需要理解，选完只直接反馈对错与正确答案
+    var fbHtml = answered
+      ? '<div class="mem-mcq-feedback ' + (isRight ? 'ok' : 'err') + '">' +
+          (isRight ? '✓ 选对了！正确答案：' + escapeHtml(it.answer) : '✗ 记错啦，正确答案是：' + escapeHtml(it.answer)) +
+        '</div>'
+      : (memFilter.showAnswerPeek
+          ? '<div class="mem-peek-answer">速记答案：' + escapeHtml(it.answer) + '</div>'
+          : '');
+
+    var aidHtml = aid
+      ? '<span class="mem-cue-pill">题眼：' + escapeHtml(aid.cue) + '</span>' + formatInline(aid.trick)
+      : '直接记住题干关键词并锁定答案：<strong>' + escapeHtml(it.answer) + '</strong>。';
+
+    return '<article id="mem-mcq-' + escapeHtml(it.id) + '" class="quiz-card' + (answered ? (isRight ? ' status-correct' : ' status-wrong') : '') + '">' +
+      '<div class="quiz-q-header">' +
+        '<span class="card-id-tag">' + escapeHtml(it.id.toUpperCase()) + '</span>' +
+        '<span class="nav-count-badge">' + escapeHtml(it.chapter || '') + '</span>' +
+      '</div>' +
+      '<div class="quiz-q-text">' + formatInline(it.question) + '</div>' +
+      '<div class="quiz-options">' + optsHtml + '</div>' +
+      fbHtml +
+      renderMemoryAidBox('辅助记忆（看题眼秒选，默认折叠）', aidHtml) +
+    '</article>';
+  }
+
+  function renderMemoryBqItem(bq) {
+    var isMastered = state.bigQuestions.masteredIds.indexOf(bq.id) >= 0;
+    var variants = Array.isArray(bq.codeVariants) ? bq.codeVariants : [];
+    var activeVar = variants[0] || null;
+    var mask = bqMaskMode['mem-' + bq.id] || 'hide-code';
+    var aidText = (MEM_DATA.bqAids && MEM_DATA.bqAids[bq.id]) || ((bq.memorizeTips && bq.memorizeTips[0]) || '按模板步骤背诵核心代码。');
+    var codeClass = mask === 'hide-code' ? 'mask-code' : '';
+    var codeHtml = activeVar ? renderAnnotatedCode({ title: activeVar.label, language: activeVar.language, lines: activeVar.lines }, codeClass) : '';
+
+    return '<article id="mem-bq-' + escapeHtml(bq.id) + '" class="bq-card' + (isMastered ? ' is-mastered' : '') + '">' +
+      '<div class="card-header">' +
+        '<div class="card-title-group">' +
+          '<span class="nav-count-badge">' + escapeHtml(bq.tag || '') + '</span>' +
+          '<h3 class="card-title-text">' + escapeHtml(bq.title) + '</h3>' +
+        '</div>' +
+        '<div class="card-header-right">' +
+          '<button type="button" class="filter-chip' + (mask === 'hide-code' ? ' active' : '') + '" data-action="mem-bq-mask" data-bq="' + escapeHtml(bq.id) + '" data-mode="hide-code">隐代码默写</button>' +
+          '<button type="button" class="filter-chip' + (mask === 'normal' ? ' active' : '') + '" data-action="mem-bq-mask" data-bq="' + escapeHtml(bq.id) + '" data-mode="normal">显示代码</button>' +
+          '<button type="button" class="master-check-btn' + (isMastered ? ' active' : '') + '" data-action="mem-toggle-bq" data-id="' + escapeHtml(bq.id) + '">' + (isMastered ? '✓ 已记住' : '标记记住') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bq-body">' +
+        (Array.isArray(bq.recitePoints) && bq.recitePoints.length ? '<div class="recite-block">' + renderRecitePoints(bq.recitePoints) + '</div>' : '') +
+        codeHtml +
+        renderMemoryAidBox('辅助记忆（大题默写口诀，默认折叠）', formatInline(aidText)) +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderMemoryMode() {
+    var container = doc.getElementById('memory-mode-container');
+    if (!container) return;
+    var st = computeStats();
+    var kMeta = MEM_DATA.knowledgeMeta || {};
+    var easyList = [], hardList = [];
+    (DATA.chapters || []).forEach(function (ch) {
+      (ch.cards || []).forEach(function (card) {
+        var lvl = (kMeta[card.id] && kMeta[card.id].level) === 'easy' ? 'easy' : 'hard';
+        var item = { card: card, chLabel: ch.label, level: lvl };
+        if (lvl === 'easy') easyList.push(item); else hardList.push(item);
+      });
+    });
+
+    var heroHtml = '<div id="mem-overview" class="mem-hero">' +
+      '<h2 class="mem-hero-title">考前冲刺 · 记忆模式</h2>' +
+      '<p class="mem-hero-desc">知识点严格按记忆难易程度只分为「易」「难」两类；选择题直接记题选答案（不展开原理长文），所有「辅助记忆」均默认折叠，需要时点开即可。</p>' +
+      '<div class="filter-row">' +
+        '<span class="filter-label">知识点难易筛选：</span>' +
+        '<button type="button" class="filter-chip' + (memFilter.level === 'all' ? ' active' : '') + '" data-action="mem-filter-level" data-val="all">全部 (' + (easyList.length + hardList.length) + ')</button>' +
+        '<button type="button" class="filter-chip' + (memFilter.level === 'easy' ? ' active' : '') + '" data-action="mem-filter-level" data-val="easy">易 (' + easyList.length + ')</button>' +
+        '<button type="button" class="filter-chip' + (memFilter.level === 'hard' ? ' active' : '') + '" data-action="mem-filter-level" data-val="hard">难 (' + hardList.length + ')</button>' +
+        '<span style="margin-left:auto;font-size:13px;color:var(--text-secondary);">已记知识点 <strong id="mem-stat-kp">' + st.masteredCards + '/' + st.totalCards + '</strong> ｜ 选择题选对 <strong id="mem-stat-mcq">' + st.mcqCorrect + '/' + st.totalMcq + '</strong> ｜ 大题 <strong id="mem-stat-bq">' + st.masteredBq + '/' + st.totalBq + '</strong></span>' +
+      '</div>' +
+    '</div>';
+
+    var kpHtml = '';
+    if (memFilter.level === 'all' || memFilter.level === 'easy') {
+      kpHtml += '<div id="mem-easy-sec" class="mem-block-header mem-easy-bar">' +
+        '<h3 class="mem-block-title">一、易记知识点（共 ' + easyList.length + ' 项 · 概念直白，先拿稳分）</h3>' +
+        '<span class="mem-diff-badge mem-diff-easy">分类：易</span>' +
+      '</div><div class="mem-kp-grid">' +
+        easyList.map(function (x) { return renderMemoryKnowledgeCard(x.card, x.chLabel, 'easy'); }).join('') +
+      '</div>';
+    }
+    if (memFilter.level === 'all' || memFilter.level === 'hard') {
+      kpHtml += '<div id="mem-hard-sec" class="mem-block-header mem-hard-bar">' +
+        '<h3 class="mem-block-title">二、难记知识点（共 ' + hardList.length + ' 项 · 公式计算、引脚、原文与画图）</h3>' +
+        '<span class="mem-diff-badge mem-diff-hard">分类：难</span>' +
+      '</div><div class="mem-kp-grid">' +
+        hardList.map(function (x) { return renderMemoryKnowledgeCard(x.card, x.chLabel, 'hard'); }).join('') +
+      '</div>';
+    }
+
+    // 记忆模式选择题速记区（30 题）
+    var allMcq = (DATA.pptMcqBank && DATA.pptMcqBank.items) || [];
+    var chOpts = ['全部'];
+    allMcq.forEach(function (it) { if (it.chapter && chOpts.indexOf(it.chapter) < 0) chOpts.push(it.chapter); });
+    var filteredMcq = allMcq.filter(function (it) {
+      if (memFilter.chapter !== '全部' && it.chapter !== memFilter.chapter) return false;
+      var a = state.pptMcq.answers[it.id];
+      if (memFilter.mcqStatus === 'unanswered' && a) return false;
+      if (memFilter.mcqStatus === 'wrong' && state.pptMcq.wrongIds.indexOf(it.id) < 0) return false;
+      if (memFilter.mcqStatus === 'right' && a !== it.answer) return false;
+      return true;
+    });
+
+    var mcqHtml = '<div id="mem-mcq-sec" class="mem-block-header mem-mcq-bar">' +
+      '<h3 class="mem-block-title">三、PPT 选择题速记（' + allMcq.length + ' 题 · 直接记题选答案，辅助记忆默认折叠）</h3>' +
+      '<div class="filter-row">' +
+        '<button type="button" class="filter-chip' + (memFilter.showAnswerPeek ? ' active' : '') + '" data-action="mem-toggle-peek">' + (memFilter.showAnswerPeek ? '隐藏速览答案' : '速览全部答案（背题）') + '</button>' +
+        '<button type="button" class="btn-secondary" data-action="mem-reset-mcq">重刷选择题</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="mcq-toolbar">' +
+      '<div class="filter-row"><span class="filter-label">按章：</span>' +
+        chOpts.map(function (c) {
+          return '<button type="button" class="filter-chip' + (memFilter.chapter === c ? ' active' : '') + '" data-action="mem-mcq-ch" data-val="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="filter-row"><span class="filter-label">进度：</span>' +
+        '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'all' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="all">全部 (' + allMcq.length + ')</button>' +
+        '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'unanswered' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="unanswered">未选</button>' +
+        '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'wrong' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="wrong">错题本 (<span id="mem-cnt-wrong">' + state.pptMcq.wrongIds.length + '</span>)</button>' +
+        '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'right' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="right">已选对 (<span id="mem-cnt-right">' + st.mcqCorrect + '</span>)</button>' +
+      '</div>' +
+    '</div>' +
+    (filteredMcq.length ? filteredMcq.map(renderMemoryMcqItem).join('') : '<div class="empty-state">当前筛选下暂无选择题，可切换筛选查看。</div>');
+
+    // 页面最底部大题默写区
+    var bqs = DATA.bigQuestions || [];
+    var bqHtml = '<div id="mem-bq-sec" class="mem-block-header mem-bq-bar">' +
+      '<h3 class="mem-block-title">四、底部大题与程序设计题默写（共 ' + bqs.length + ' 题 · 默认隐代码，点击单行可核对）</h3>' +
+    '</div>' + bqs.map(renderMemoryBqItem).join('');
+
+    container.innerHTML = heroHtml + kpHtml + mcqHtml + bqHtml;
+    updateReciteControls(container, state.uiPrefs.showReciteMask);
+  }
+
+  function applyViewMode(mode) {
+    var isMem = mode === 'memory';
+    state.uiPrefs.viewMode = isMem ? 'memory' : 'review';
+    doc.body.classList.toggle('mode-memory', isMem);
+    ['sec-overview', 'sec-chapters', 'sec-ppt-mcq', 'sec-big-questions'].forEach(function (id) {
+      var el = doc.getElementById(id);
+      if (el) el.hidden = isMem;
+    });
+    var memSec = doc.getElementById('sec-memory-mode');
+    if (memSec) memSec.hidden = !isMem;
+
+    var btnRev = doc.getElementById('btn-mode-review');
+    var btnMem = doc.getElementById('btn-mode-memory');
+    if (btnRev) { btnRev.classList.toggle('active', !isMem); btnRev.setAttribute('aria-selected', String(!isMem)); }
+    if (btnMem) { btnMem.classList.toggle('active', isMem); btnMem.setAttribute('aria-selected', String(isMem)); }
+
+    renderSidebarNav();
+    if (isMem) renderMemoryMode();
+  }
+
   /* ==================== 全局实时全文检索 ==================== */
   function extractSnippet(text, kw) {
     var raw = String(text || '');
@@ -982,6 +1246,13 @@
       saveProgress();
       renderPptMcqSection();
       updateProgressUI();
+      var freshSt = computeStats();
+      var elMcqSt = doc.getElementById('mem-stat-mcq');
+      var elCntW = doc.getElementById('mem-cnt-wrong');
+      var elCntR = doc.getElementById('mem-cnt-right');
+      if (elMcqSt) elMcqSt.textContent = freshSt.mcqCorrect + '/' + freshSt.totalMcq;
+      if (elCntW) elCntW.textContent = String(state.pptMcq.wrongIds.length);
+      if (elCntR) elCntR.textContent = String(freshSt.mcqCorrect);
       return;
     }
 
@@ -1022,6 +1293,108 @@
       updateReciteControls(updatedCard, state.uiPrefs.showReciteMask);
       var activeControl = updatedCard.querySelector('[data-action="' + act + '"].active');
       if (activeControl) activeControl.focus({ preventScroll: true });
+      return;
+    }
+
+    // ===== 记忆模式专属交互 =====
+    if (act === 'mem-filter-level') { memFilter.level = actionEl.getAttribute('data-val'); renderMemoryMode(); return; }
+    if (act === 'mem-mcq-ch') { memFilter.chapter = actionEl.getAttribute('data-val'); renderMemoryMode(); return; }
+    if (act === 'mem-mcq-status') { memFilter.mcqStatus = actionEl.getAttribute('data-val'); renderMemoryMode(); return; }
+    if (act === 'mem-toggle-peek') {
+      memFilter.showAnswerPeek = !memFilter.showAnswerPeek;
+      renderMemoryMode();
+      showToast(memFilter.showAnswerPeek ? '已开启速览答案：直接背题眼与正确答案' : '已关闭速览答案，恢复自测选答');
+      return;
+    }
+    if (act === 'mem-toggle-card') {
+      var mCid = actionEl.getAttribute('data-id');
+      var mAdded = toggleArrayItem(state.masteredCards, mCid);
+      saveProgress();
+      var revCard = doc.getElementById('card-' + mCid);
+      if (revCard) {
+        revCard.classList.toggle('is-mastered', mAdded);
+        var revBtn = revCard.querySelector('[data-action="toggle-master-card"]');
+        if (revBtn) { revBtn.classList.toggle('active', mAdded); revBtn.textContent = mAdded ? '✓ 已掌握' : '标记掌握'; }
+      }
+      renderMemoryMode();
+      renderSidebarNav();
+      updateProgressUI();
+      showToast(mAdded ? '已标记为记住！' : '已取消记住标记');
+      return;
+    }
+    if (act === 'mem-toggle-bq') {
+      var mBid = actionEl.getAttribute('data-id');
+      var mBAdded = toggleArrayItem(state.bigQuestions.masteredIds, mBid);
+      saveProgress();
+      var revBq = doc.getElementById(mBid);
+      if (revBq) {
+        revBq.classList.toggle('is-mastered', mBAdded);
+        var revBqBtn = revBq.querySelector('[data-action="toggle-master-bq"]');
+        if (revBqBtn) { revBqBtn.classList.toggle('active', mBAdded); revBqBtn.textContent = mBAdded ? '✓ 已掌握' : '标记掌握'; }
+      }
+      renderMemoryMode();
+      updateProgressUI();
+      showToast(mBAdded ? '大题已标记记住！' : '已取消记住标记');
+      return;
+    }
+    if (act === 'mem-answer-mcq') {
+      var qId = actionEl.getAttribute('data-id');
+      var qVal = actionEl.getAttribute('data-val');
+      var qItems = (DATA.pptMcqBank && DATA.pptMcqBank.items) || [];
+      var qTarget = null;
+      for (var qi = 0; qi < qItems.length; qi++) { if (qItems[qi].id === qId) { qTarget = qItems[qi]; break; } }
+      if (!qTarget) return;
+      state.pptMcq.answers[qId] = qVal;
+      var qWIdx = state.pptMcq.wrongIds.indexOf(qId);
+      if (qVal !== qTarget.answer && qWIdx < 0) state.pptMcq.wrongIds.push(qId);
+      if (qVal === qTarget.answer && qWIdx >= 0) state.pptMcq.wrongIds.splice(qWIdx, 1);
+      saveProgress();
+      // 就地刷新该题卡片，避免整页重绘导致滚动跳动，并保持其他已展开辅助记忆状态
+      var oldMcq = doc.getElementById('mem-mcq-' + qId);
+      if (oldMcq) {
+        var wasAidOpen = oldMcq.querySelector('.mem-aid-box') && oldMcq.querySelector('.mem-aid-box').open;
+        var tmp = doc.createElement('div');
+        tmp.innerHTML = renderMemoryMcqItem(qTarget);
+        var newMcq = tmp.firstChild;
+        if (wasAidOpen && newMcq.querySelector('.mem-aid-box')) newMcq.querySelector('.mem-aid-box').open = true;
+        oldMcq.parentNode.replaceChild(newMcq, oldMcq);
+      }
+      renderPptMcqSection();
+      updateProgressUI();
+      var freshSt = computeStats();
+      var elMcqSt = doc.getElementById('mem-stat-mcq');
+      var elCntW = doc.getElementById('mem-cnt-wrong');
+      var elCntR = doc.getElementById('mem-cnt-right');
+      if (elMcqSt) elMcqSt.textContent = freshSt.mcqCorrect + '/' + freshSt.totalMcq;
+      if (elCntW) elCntW.textContent = String(state.pptMcq.wrongIds.length);
+      if (elCntR) elCntR.textContent = String(freshSt.mcqCorrect);
+      return;
+    }
+    if (act === 'mem-reset-mcq') {
+      if (!global.confirm('确定清空选择题作答记录与错题本并重刷吗？')) return;
+      state.pptMcq.answers = {};
+      state.pptMcq.wrongIds = [];
+      saveProgress();
+      renderPptMcqSection();
+      renderMemoryMode();
+      updateProgressUI();
+      showToast('已重置选择题，可以重新速刷');
+      return;
+    }
+    if (act === 'mem-bq-mask') {
+      var mbId = actionEl.getAttribute('data-bq');
+      bqMaskMode['mem-' + mbId] = actionEl.getAttribute('data-mode');
+      var mbObj = (DATA.bigQuestions || []).find(function (b) { return b.id === mbId; });
+      var oldMb = doc.getElementById('mem-bq-' + mbId);
+      if (mbObj && oldMb) {
+        var wasMbAidOpen = oldMb.querySelector('.mem-aid-box') && oldMb.querySelector('.mem-aid-box').open;
+        var mbWrap = doc.createElement('div');
+        mbWrap.innerHTML = renderMemoryBqItem(mbObj);
+        var newMb = mbWrap.firstChild;
+        if (wasMbAidOpen && newMb.querySelector('.mem-aid-box')) newMb.querySelector('.mem-aid-box').open = true;
+        oldMb.parentNode.replaceChild(newMb, oldMb);
+      }
+      return;
     }
 
   }
@@ -1101,6 +1474,10 @@
         searchPanel.hidden = true;
         return;
       }
+      if (state.uiPrefs.viewMode === 'memory') {
+        applyViewMode('review');
+        saveProgress();
+      }
       if (button.dataset.resetMcq === '1') {
         mcqFilter = { chapter: '全部', status: 'all' };
         renderPptMcqSection();
@@ -1118,6 +1495,19 @@
     });
     doc.addEventListener('pointerdown', function (e) {
       if (!searchBox.contains(e.target)) searchPanel.hidden = true;
+    });
+
+    // 顶栏复习模式 / 记忆模式切换
+    [doc.getElementById('btn-mode-review'), doc.getElementById('btn-mode-memory')].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-mode');
+        if (state.uiPrefs.viewMode === mode) return;
+        applyViewMode(mode);
+        saveProgress();
+        global.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(mode === 'memory' ? '已切换至记忆模式（知识点按难/易两类 · 辅助记忆默认折叠）' : '已切换回完整复习模式');
+      });
     });
 
     var themeBtn = doc.getElementById('btn-theme-toggle');
@@ -1138,11 +1528,11 @@
     var expandBtn = doc.getElementById('btn-expand-all');
     var collapseBtn = doc.getElementById('btn-collapse-all');
     if (expandBtn) expandBtn.addEventListener('click', function () {
-      doc.querySelectorAll('.review-support').forEach(function (el) { el.open = true; });
+      doc.querySelectorAll('.review-support, .mem-aid-box').forEach(function (el) { el.open = true; });
       showToast('已展开辅助内容');
     });
     if (collapseBtn) collapseBtn.addEventListener('click', function () {
-      doc.querySelectorAll('.review-support').forEach(function (el) { el.open = false; });
+      doc.querySelectorAll('.review-support, .mem-aid-box').forEach(function (el) { el.open = false; });
       showToast('已收起辅助内容');
     });
 
@@ -1220,11 +1610,11 @@
 
   function initRender() {
     applyTheme(state.uiPrefs.theme);
-    renderSidebarNav();
     renderOverview();
     renderChapters();
     renderPptMcqSection();
     renderBigQuestionsSection();
+    applyViewMode(state.uiPrefs.viewMode);
     applyReciteMode(state.uiPrefs.showReciteMask);
     updateProgressUI();
   }

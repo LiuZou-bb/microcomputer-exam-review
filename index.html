@@ -27,6 +27,10 @@
     </div>
 
     <div class="header-actions">
+      <div class="mode-switcher" role="tablist" aria-label="学习模式切换">
+        <button id="btn-mode-review" class="mode-tab active" type="button" role="tab" aria-selected="true" data-action="switch-mode" data-mode="review">复习模式</button>
+        <button id="btn-mode-memory" class="mode-tab" type="button" role="tab" aria-selected="false" data-action="switch-mode" data-mode="memory">记忆模式</button>
+      </div>
       <div class="header-progress-wrap" title="全局复习掌握总进度">
         <span class="header-progress-label">总进度 <strong id="header-progress-text">0%</strong></span>
         <div class="progress-track mini-track" aria-hidden="true">
@@ -112,6 +116,11 @@
         <div id="big-questions-container"></div>
       </section>
 
+      <!-- 记忆模式专属容器（切换至记忆模式时展示，同样遵守 知识点→选择题→底部大题 顺序） -->
+      <section id="sec-memory-mode" class="page-section memory-mode-section" aria-label="记忆模式" hidden>
+        <div id="memory-mode-container"></div>
+      </section>
+
       <footer class="site-footer">
         <p id="footer-meta-text">《微机原理与接口技术（第3版）》期末复习网页 · 纯静态离线版</p>
       </footer>
@@ -131,6 +140,7 @@
   <script src="js/data-ch5-8.js"></script>
   <script src="js/data-ppt-mcq.js"></script>
   <script src="js/data-big-questions.js"></script>
+  <script src="js/data-memory-mode.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

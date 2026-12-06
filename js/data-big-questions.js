@@ -406,4 +406,179 @@
     ]
   });
 
+  // ==================== 大题 5：bq-05（平时作业 · 教材 P83–84 例 4.34：3 个无符号字节从大到小排序）====================
+  global.MICRO_REVIEW_DATA.bigQuestions.push({
+    id: 'bq-05',
+    recitePoints: [
+      "3 次 `CMP` + `JAE`（无符号大于等于不交换）+ `XCHG`：先找最大放 `VAR1`，再比 `VAR2`/`VAR3` 放次大到 `VAR2`；若改有符号数，3 处 `JAE` 全改 `JGE`。"
+    ],
+    tag: '平时作业·例 4.34',
+    priority: '重中之重',
+    relatedChapter: 'ch04',
+    title: '【例 4.34】三个无符号字节变量 VAR1、VAR2、VAR3 从大到小排序',
+    sourceRef: '教材第 3 版 P83–P84（4.4.3 分支程序设计示例 例 4.34）；作业照片 IMG20261206163521/27',
+    problemStatement: '例 4.34 字节型变量 VAR1、VAR2 和 VAR3 存放了 3 个无符号数，将其中的内容按从大到小重新排列（教材初值：VAR1=46H，VAR2=15H，VAR3=0A2H）。',
+    ideaSteps: [
+      '明确目标：重新排列后 VAR1 最大、VAR2 次大、VAR3 最小；因为是无符号数，比较后必须使用无符号条件转移指令 JAE（大于等于则转移，不交换）。',
+      '第 1 步（选最大值放 VAR1）：先把 VAR1 送入 AL，与 VAR2 比较（若 AL < VAR2 则 XCHG AL, VAR2）；再拿当前较大的 AL 与 VAR3 比较（若 AL < VAR3 则 XCHG AL, VAR3）；最后把 AL 回写到 VAR1。',
+      '第 2 步（排剩余两数 VAR2 和 VAR3）：将 VAR2 送入 AL，与 VAR3 比较，若 AL ≥ VAR3 直接跳 NO_CHG3 结束；否则 XCHG AL, VAR3 并把较大的 AL 写回 VAR2。',
+      '拓展必背（教材 P84 原注）：若改为 3 个有符号数排序，只需将全部 3 处 JAE 改为有符号条件转移指令 JGE。'
+    ],
+    diagramId: 'svg-bq-ex4-34',
+    calculations: [
+      {
+        title: '代入教材初值（VAR1=46H, VAR2=15H, VAR3=0A2H）逐轮推演',
+        steps: [
+          '初始状态：VAR1 = 46H（70），VAR2 = 15H（21），VAR3 = 0A2H（无符号数 162）',
+          '第 1 轮（VAR1 vs VAR2）：AL = 46H，CMP AL, 15H → 46H ≥ 15H（CF=0）→ JAE NO_CHG1 跳转不交换，AL 仍为 46H',
+          '第 2 轮（AL vs VAR3）：CMP AL, 0A2H → 46H < 0A2H（CF=1）→ 不跳，执行 XCHG AL, VAR3 → AL=0A2H、VAR3=46H；随后 MOV VAR1, AL → VAR1=0A2H（最大值归位）',
+          '第 3 轮（VAR2 vs VAR3）：MOV AL, VAR2（AL=15H），CMP AL, VAR3（46H）→ 15H < 46H → 不跳，执行 XCHG AL, VAR3 → AL=46H、VAR3=15H；随后 MOV VAR2, AL → VAR2=46H'
+        ],
+        result: '程序执行后：(VAR1) = 0A2H，(VAR2) = 46H，(VAR3) = 15H（严格降序）'
+      }
+    ],
+    codeVariants: [
+      {
+        variantId: 'book-original',
+        label: '教材 P83–84 例 4.34 完整原版汇编代码（必背）',
+        language: 'asm',
+        note: '严格对照教材 P83–84 逐行核实。注意：NO_CHG3 放在 MOV VAR2, AL 之后，当 VAR2 ≥ VAR3 时跳过交换与回写，内存值本来就正确。',
+        lines: [
+          { code: "STACK SEGMENT STACK 'STACK'", comment: '定义堆栈段开始' },
+          { code: '    DW 100H DUP(?)', comment: '预留 100H 个字（512 字节）堆栈空间' },
+          { code: 'TOP LABEL WORD', comment: '定义栈顶字标号 TOP，供 LEA SP, TOP 初始化栈顶' },
+          { code: 'STACK ENDS', comment: '堆栈段定义结束' },
+          { code: 'DATA SEGMENT', comment: '定义数据段开始' },
+          { code: '    VAR1 DB 46H', comment: '定义第 1 个无符号字节变量（初值 46H = 70）' },
+          { code: '    VAR2 DB 15H', comment: '定义第 2 个无符号字节变量（初值 15H = 21）' },
+          { code: '    VAR3 DB 0A2H', comment: '定义第 3 个无符号字节变量（初值 0A2H = 162，字母开头补前导 0）', highlight: true },
+          { code: 'DATA ENDS', comment: '数据段定义结束' },
+          { code: 'CODE SEGMENT', comment: '定义代码段开始' },
+          { code: '    ASSUME CS:CODE, DS:DATA, ES:DATA, SS:STACK', comment: '指明各逻辑段与段寄存器的对应关系' },
+          { code: 'START:', comment: '程序执行入口标号' },
+          { code: '    MOV AX, DATA', comment: '数据段基址送 AX' },
+          { code: '    MOV DS, AX', comment: '初始化数据段寄存器 DS' },
+          { code: '    MOV ES, AX', comment: '初始化附加段寄存器 ES' },
+          { code: '    MOV AX, STACK', comment: '堆栈段基址送 AX' },
+          { code: '    MOV SS, AX', comment: '初始化堆栈段寄存器 SS' },
+          { code: '    LEA SP, TOP', comment: '设置堆栈指针 SP 指向栈顶 TOP' },
+          { code: '    MOV AL, VAR1', comment: '将 VAR1 取入 AL，开始第一轮比较', highlight: true },
+          { code: '    CMP AL, VAR2', comment: '比较 AL 与 VAR2（无符号比较）' },
+          { code: '    JAE NO_CHG1', comment: '若 AL ≥ VAR2（CF=0）则无需交换，跳至 NO_CHG1', highlight: true },
+          { code: '    XCHG AL, VAR2', comment: '否则交换 AL 与 VAR2，使较大值留在 AL' },
+          { code: 'NO_CHG1:', comment: '第 1 轮比较结束标号' },
+          { code: '    CMP AL, VAR3', comment: '继续用当前较大值 AL 与 VAR3 比较' },
+          { code: '    JAE NO_CHG2', comment: '若 AL ≥ VAR3 则不交换，跳至 NO_CHG2', highlight: true },
+          { code: '    XCHG AL, VAR3', comment: '否则交换 AL 与 VAR3，使三者最大值留在 AL' },
+          { code: 'NO_CHG2:', comment: '第 2 轮比较结束标号' },
+          { code: '    MOV VAR1, AL', comment: '将三者最大值写回 VAR1 单元', highlight: true },
+          { code: '    MOV AL, VAR2', comment: '取 VAR2 入 AL，准备比较剩余两数 VAR2 与 VAR3' },
+          { code: '    CMP AL, VAR3', comment: '比较 VAR2（在 AL 中）与 VAR3' },
+          { code: '    JAE NO_CHG3', comment: '若 VAR2 ≥ VAR3 则已有序，直接跳至结束段 NO_CHG3', highlight: true },
+          { code: '    XCHG AL, VAR3', comment: '否则交换 AL 与 VAR3，使较小值落入 VAR3、次大值留 AL' },
+          { code: '    MOV VAR2, AL', comment: '将次大值写回 VAR2 单元', highlight: true },
+          { code: 'NO_CHG3:', comment: '排序完成出口标号' },
+          { code: '    MOV AH, 4CH', comment: '置 DOS 程序退出功能号 4CH' },
+          { code: '    INT 21H', comment: '返回 DOS 操作系统' },
+          { code: 'CODE ENDS', comment: '代码段定义结束' },
+          { code: '    END START', comment: '汇编结束并指定程序入口 START' }
+        ]
+      }
+    ],
+    pitfalls: [
+      '本题处理的是无符号字节数（0A2H = 162 > 46H），必须用 JAE（无符号大于等于转移）；若误写成有符号指令 JGE，0A2H 会被当成负数 −94，导致排序完全错误！',
+      '记住教材原注高频变式：题目若改成“有符号数从大到小排序”，只需把全部 3 处 JAE 改成 JGE。',
+      '数据定义中 0A2H 以字母 A 开头，必须加前导 0，漏写会报语法错误；且本题为字节变量（DB），务必使用 8 位寄存器 AL 而非 AX。'
+    ],
+    memorizeTips: [
+      '结构口诀：“三轮两两比（1-2、1-3、2-3），大数留 AL，小于就 XCHG；无符号用 JAE，有符号改 JGE”。',
+      '回写口诀：“前两轮合写一次 MOV VAR1, AL，第三轮交换后再写 MOV VAR2, AL”。'
+    ]
+  });
+
+  // ==================== 大题 6：bq-06（平时作业 · 第 10 章 PPT Slide 26–28：8255A 开关量采集与 LED 显示）====================
+  global.MICRO_REVIEW_DATA.bigQuestions.push({
+    id: 'bq-06',
+    recitePoints: [
+      "8255A A/B 口均为方式 0，PA 输出、PB 输入 → 方式控制字 `82H`（`1000 0010B`）；先写 `IOCON(02B6H)` 初始化，再死循环 `IN AL, DX`(IOB `02B2H`) → `OUT DX, AL`(IOA `02B0H`)。"
+    ],
+    tag: '平时作业·8255A PPT',
+    priority: '重中之重',
+    relatedChapter: 'ch07',
+    title: '【第 10 章 PPT 例（补充）】8255A 开关量采集（PB 口）与 LED 显示（PA 口）',
+    sourceRef: '第十章 并行接口芯片8255A应用设计.pptx — Slide 26 ~ Slide 28（10.3 8255A 的工作方式）；作业截图 mmexport1796545810258.jpg',
+    problemStatement: '例（补充）工业控制等应用中，经常需要检测某些开关量的状态。在某一系统中，有 8 个开关 K7~K0，要求不断检测它们通断状态，并随时在发光二极管 LED7~LED0 上显示出来。开关闭合，LED 点亮，开关断开，LED 熄灭。请设计相关的软硬件，实现以上功能。',
+    ideaSteps: [
+      '硬件方案选型：方案一可用 74LS245/74LS244 采集开关 + 74LS373 锁存驱动 LED；方案二（课程重点）采用 1 片可编程并行接口芯片 8255A，由 PB 口（PB0~PB7）采集 8 路开关状态，PA 口（PA0~PA7）输出控制 8 路 LED 显示。',
+      '确定方式控制字：A 口与 B 口均工作在方式 0（基本输入/输出），其中 PA 口设为输出（D4=0）、PB 口设为输入（D1=1），无关位 X 取 0，得控制字 1000 0010B = 82H。',
+      '理解硬件电平直通逻辑：开关接上拉排阻 RP1，开关闭合接地 → PB 读入低电平 0；LED 阳极经限流电阻接高电平、阴极接 PA 口 → PA 输出低电平 0 时 LED 导通点亮。因此从 PB 读到的 AL 无需取反，直接原样输出到 PA 即可实现“开关闭合亮、断开灭”。',
+      '编写汇编程序：先用 EQU 定义 4 个偶端口地址（02B0H/02B2H/02B4H/02B6H，因 8255A 的 A0/A1 接在地址线 A1/A2 上）；初始化写 82H 到控制口 IOCON；再进入死循环 START1 不断从 IOB 读开关、送 IOA 点亮 LED。'
+    ],
+    diagramId: 'svg-bq-8255a-led',
+    calculations: [
+      {
+        title: '8255A 方式选择控制字逐位推导（写入控制口 IOCON = 02B6H）',
+        steps: [
+          'D7 = 1：方式选择控制字标志位（固定为 1；若为 0 则是 C 口按位置位/复位字）',
+          'D6 D5 = 0 0：A 组（PA 口）工作在方式 0（基本输入/输出）',
+          'D4 = 0：PA 口为输出（1 = 输入，0 = 输出；本题 PA 接 LED 为输出）',
+          'D3 = X（取 0）：PC 口高 4 位未用，无关项一般填 0',
+          'D2 = 0：B 组（PB 口）工作在方式 0',
+          'D1 = 1：PB 口为输入（1 = 输入，0 = 输出；本题 PB 接开关为输入）',
+          'D0 = X（取 0）：PC 口低 4 位未用，填 0',
+          '合并 8 位二进制：1000 0010B = 82H'
+        ],
+        result: '8255A 方式控制字 = 1000 0010B = 82H'
+      },
+      {
+        title: '端口地址分配规律（A1→A0, A2→A1，全为偶地址步进 +2）',
+        steps: [
+          'PA 口地址 IOA = 02B0H（A2 A1 = 0 0，选中 A 口）',
+          'PB 口地址 IOB = 02B2H（A2 A1 = 0 1，选中 B 口）',
+          'PC 口地址 IOC = 02B4H（A2 A1 = 1 0，选中 C 口）',
+          '控制口地址 IOCON = 02B6H（A2 A1 = 1 1，选中控制字寄存器，只写不读）',
+          '注意：端口地址 02B0H~02B6H 超过 0FFH（255），IN/OUT 指令必须使用 DX 间接寻址！'
+        ],
+        result: 'IOA=02B0H, IOB=02B2H, IOC=02B4H, IOCON=02B6H（必须经 DX 寻址）'
+      }
+    ],
+    codeVariants: [
+      {
+        variantId: 'ppt-original',
+        label: '第 10 章 PPT Slide 28 完整原版汇编代码（必背）',
+        language: 'asm',
+        note: '严格对照第十章 PPT Slide 28 与作业截图 mmexport1796545810258.jpg 逐行核实。',
+        lines: [
+          { code: 'IOA   EQU 02B0H', comment: '定义 8255A 的 A 口地址（接 LED7~LED0 输出）' },
+          { code: 'IOB   EQU 02B2H', comment: '定义 8255A 的 B 口地址（接开关 K7~K0 输入）' },
+          { code: 'IOC   EQU 02B4H', comment: '定义 8255A 的 C 口地址（本题未使用）' },
+          { code: 'IOCON EQU 02B6H', comment: '定义 8255A 控制字寄存器端口地址（写入方式控制字）', highlight: true },
+          { code: 'CODE  SEGMENT', comment: '定义代码段开始' },
+          { code: '      ASSUME CS:CODE', comment: '告知汇编器 CS 对应代码段 CODE（无数据段）' },
+          { code: 'START:', comment: '程序入口标号' },
+          { code: '      MOV AL, 82H', comment: '装入方式控制字 82H（10000010B：方式 0，PA 输出，PB 输入）', highlight: true },
+          { code: '      MOV DX, IOCON', comment: '控制口地址 02B6H > 0FFH，必须先装入 DX 进行间接寻址' },
+          { code: '      OUT DX, AL', comment: '将控制字 82H 写入 8255A 控制口，完成芯片初始化', highlight: true },
+          { code: 'START1:', comment: '不断循环检测开关状态的循环入口标号' },
+          { code: '      MOV DX, IOB', comment: 'B 口地址 02B2H 装入 DX' },
+          { code: '      IN  AL, DX', comment: '从 B 口读入 8 个开关当前通断状态至 AL（闭合为 0，断开为 1）', highlight: true },
+          { code: '      MOV DX, IOA', comment: 'A 口地址 02B0H 装入 DX' },
+          { code: '      OUT DX, AL', comment: '原样输出 AL 到 A 口驱动 LED（0 点亮，1 熄灭）', highlight: true },
+          { code: '      JMP START1', comment: '无条件跳回 START1，持续实时刷新开关与 LED 状态', highlight: true },
+          { code: 'CODE  ENDS', comment: '代码段定义结束' },
+          { code: '      END START', comment: '汇编结束并指定程序启动入口 START' }
+        ]
+      }
+    ],
+    pitfalls: [
+      '控制字极易算反：牢记 8255A 规则“1=输入，0=输出”（联想英文 I=1=Input，O=0=Output）。PA 输出→D4=0，PB 输入→D1=1，合起来 1000 0010B = 82H（切勿算成 90H）！',
+      '端口地址 02B0H~02B6H 均大于 255（0FFH），IN 和 OUT 指令绝对不能直接写端口立即数，必须先 MOV DX, 端口名 再 IN AL, DX / OUT DX, AL！',
+      '读完 PB 后不需要 NOT AL 取反：因为硬件上开关接地（闭合=0）且 LED 阴极接 PA（输出 0=点亮），两次低有效正好抵消。'
+    ],
+    memorizeTips: [
+      '控制字秒算口诀：“方式字 D7=1，方式 0 全填 0；I(1)输入 O(0)输出，PA 出 0、PB 入 1 → 1000 0010B = 82H”。',
+      '代码三段式口诀：“四口 EQU（2B0/2B2/2B4/2B6）→ 初始化写 82H 到 IOCON → START1 死循环：读 IOB、送 IOA、JMP START1”。'
+    ]
+  });
+
 })(typeof window !== 'undefined' ? window : globalThis);

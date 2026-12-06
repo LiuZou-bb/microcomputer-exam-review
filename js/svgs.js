@@ -391,6 +391,89 @@
       '<text x="280" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="var(--svg-text)">KS2：AX 留大数，BX 留小数</text>' +
     '</svg>';
 
+  /* ==================== 10. 例 4.34 三无符号数从大到小排序流程图 ==================== */
+  SVGS['svg-bq-ex4-34'] =
+    '<svg viewBox="0 0 760 300" class="diagram-svg" role="img" aria-label="例4.34三无符号数从大到小排序流程图">' +
+      '<defs><marker id="arr-434" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+        '<path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-stroke)"/></marker></defs>' +
+      '<rect x="10" y="10" width="740" height="280" rx="10" fill="var(--svg-bg)" stroke="var(--svg-border)"/>' +
+      '<text x="380" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="var(--svg-primary)">例 4.34：3 个无符号字节从大到小排序（3 次 CMP + JAE + XCHG）</text>' +
+      // 第 1 轮
+      '<rect x="28" y="58" width="212" height="156" rx="8" fill="var(--svg-box)" stroke="var(--svg-primary)" stroke-width="1.8"/>' +
+      '<text x="134" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-primary)">① 第 1 轮：AL(VAR1) vs VAR2</text>' +
+      '<text x="134" y="104" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-text)">MOV AL, VAR1</text>' +
+      '<text x="134" y="124" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-text)">CMP AL, VAR2</text>' +
+      '<text x="134" y="144" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-accent)">JAE NO_CHG1（≥不换）</text>' +
+      '<text x="134" y="164" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-danger)">XCHG AL, VAR2</text>' +
+      '<text x="134" y="194" text-anchor="middle" font-size="11.5" fill="var(--svg-subtext)">结果：AL 存前两者较大值</text>' +
+      '<path d="M 240 136 H 268" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arr-434)"/>' +
+      // 第 2 轮
+      '<rect x="274" y="58" width="212" height="156" rx="8" fill="var(--svg-box)" stroke="var(--svg-accent)" stroke-width="1.8"/>' +
+      '<text x="380" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-accent)">② 第 2 轮：AL vs VAR3</text>' +
+      '<text x="380" y="104" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-text)">CMP AL, VAR3</text>' +
+      '<text x="380" y="124" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-accent)">JAE NO_CHG2（≥不换）</text>' +
+      '<text x="380" y="144" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-danger)">XCHG AL, VAR3</text>' +
+      '<text x="380" y="166" text-anchor="middle" font-size="12" font-weight="700" font-family="monospace" fill="var(--svg-success)">MOV VAR1, AL（存最大）</text>' +
+      '<text x="380" y="194" text-anchor="middle" font-size="11.5" fill="var(--svg-subtext)">结果：最大值锁定到 VAR1</text>' +
+      '<path d="M 486 136 H 514" stroke="var(--svg-stroke)" stroke-width="2" marker-end="url(#arr-434)"/>' +
+      // 第 3 轮
+      '<rect x="520" y="58" width="212" height="156" rx="8" fill="var(--svg-box)" stroke="var(--svg-success)" stroke-width="1.8"/>' +
+      '<text x="626" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-success)">③ 第 3 轮：VAR2 vs VAR3</text>' +
+      '<text x="626" y="104" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-text)">MOV AL, VAR2</text>' +
+      '<text x="626" y="124" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-text)">CMP AL, VAR3</text>' +
+      '<text x="626" y="144" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-accent)">JAE NO_CHG3（≥不换）</text>' +
+      '<text x="626" y="164" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--svg-danger)">XCHG AL, VAR3</text>' +
+      '<text x="626" y="184" text-anchor="middle" font-size="12" font-weight="700" font-family="monospace" fill="var(--svg-success)">MOV VAR2, AL（存次大）</text>' +
+      // 底部总结条
+      '<rect x="28" y="232" width="704" height="42" rx="7" fill="var(--svg-box-alt)" stroke="var(--svg-border)"/>' +
+      '<text x="380" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--svg-text)">初值 (46H, 15H, 0A2H) → 终值 VAR1=0A2H, VAR2=46H, VAR3=15H ｜ 若为有符号数：3 处 JAE 全部改 JGE</text>' +
+    '</svg>';
+
+  /* ==================== 11. 8255A 开关量采集与 LED 显示接口框图 ==================== */
+  SVGS['svg-bq-8255a-led'] =
+    '<svg viewBox="0 0 760 310" class="diagram-svg" role="img" aria-label="8255A开关量采集与LED显示接口框图">' +
+      '<defs><marker id="arr-8255" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+        '<path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-stroke)"/></marker></defs>' +
+      '<rect x="10" y="10" width="740" height="290" rx="10" fill="var(--svg-bg)" stroke="var(--svg-border)"/>' +
+      '<text x="380" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="var(--svg-primary)">8255A 方式 0：PB 口读 8 路开关（输入）→ PA 口控 8 路 LED（输出）</text>' +
+      // 左侧 CPU / 总线
+      '<rect x="28" y="64" width="150" height="170" rx="8" fill="var(--svg-box-alt)" stroke="var(--svg-primary)" stroke-width="1.8"/>' +
+      '<text x="103" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--svg-primary)">8086 系统总线</text>' +
+      '<text x="103" y="122" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-text)">AD0~AD7 → D0~D7</text>' +
+      '<text x="103" y="146" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-text)">RD̄ / WR̄ / A1,A2</text>' +
+      '<text x="103" y="170" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-text)">IO3(译码) → CS̄</text>' +
+      '<text x="103" y="206" text-anchor="middle" font-size="11" fill="var(--svg-subtext)">端口 02B0H~02B6H</text>' +
+      // 中间 8255A
+      '<rect x="250" y="56" width="210" height="186" rx="8" fill="var(--svg-box)" stroke="var(--svg-accent)" stroke-width="2"/>' +
+      '<text x="355" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="var(--svg-accent)">8255A（U9）</text>' +
+      '<text x="355" y="106" text-anchor="middle" font-size="11.5" font-family="monospace" fill="var(--svg-text)">控制字 = 82H (1000 0010B)</text>' +
+      '<rect x="270" y="120" width="170" height="44" rx="6" fill="var(--svg-box-alt)" stroke="var(--svg-success)"/>' +
+      '<text x="355" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-success)">PA0~PA7（02B0H）</text>' +
+      '<text x="355" y="156" text-anchor="middle" font-size="11" fill="var(--svg-text)">方式 0 · 输出口</text>' +
+      '<rect x="270" y="178" width="170" height="44" rx="6" fill="var(--svg-box-warm)" stroke="var(--svg-primary)"/>' +
+      '<text x="355" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-primary)">PB0~PB7（02B2H）</text>' +
+      '<text x="355" y="214" text-anchor="middle" font-size="11" fill="var(--svg-text)">方式 0 · 输入口</text>' +
+      // CPU <-> 8255A 连线
+      '<path d="M 178 148 H 246" stroke="var(--svg-stroke)" stroke-width="2.2" marker-end="url(#arr-8255)"/>' +
+      '<text x="213" y="138" text-anchor="middle" font-size="11" fill="var(--svg-subtext)">IN/OUT</text>' +
+      // 右上 LED
+      '<rect x="530" y="64" width="200" height="84" rx="8" fill="var(--svg-box)" stroke="var(--svg-success)" stroke-width="1.8"/>' +
+      '<text x="630" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-success)">8 路发光二极管 LED7~LED0</text>' +
+      '<text x="630" y="110" text-anchor="middle" font-size="11.5" fill="var(--svg-text)">阳极接上拉 +5V，阴极接 PA 口</text>' +
+      '<text x="630" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-danger)">PA=0 → 点亮 ｜ PA=1 → 熄灭</text>' +
+      // 右下 开关
+      '<rect x="530" y="164" width="200" height="84" rx="8" fill="var(--svg-box)" stroke="var(--svg-primary)" stroke-width="1.8"/>' +
+      '<text x="630" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-primary)">8 路拨码开关 K7~K0</text>' +
+      '<text x="630" y="210" text-anchor="middle" font-size="11.5" fill="var(--svg-text)">接上拉排阻 RP1，闭合接地</text>' +
+      '<text x="630" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-primary)">闭合→读 0 ｜ 断开→读 1</text>' +
+      // 8255A -> LED & 开关 -> 8255A
+      '<path d="M 460 142 H 500 V 106 H 525" fill="none" stroke="var(--svg-success)" stroke-width="2.2" marker-end="url(#arr-8255)"/>' +
+      '<path d="M 530 206 H 466" fill="none" stroke="var(--svg-primary)" stroke-width="2.2" marker-end="url(#arr-8255)"/>' +
+      // 底部总结条
+      '<rect x="28" y="258" width="702" height="30" rx="6" fill="var(--svg-box-alt)" stroke="var(--svg-border)"/>' +
+      '<text x="379" y="278" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-text)">闭环逻辑：开关闭合 → PB 读 0 → 程序原样 OUT 到 PA → LED 阴极为 0 点亮（无需取反）</text>' +
+    '</svg>';
+
   /* 兼容别名映射（确保 schema 与教学稿中全部图 ID 100% 命中） */
   SVGS['svg-8086-min-bus'] = SVGS['svg-fig5-16-bus'];
   SVGS['svg-io-modes-compare'] = SVGS['svg-io-modes'];

@@ -15,14 +15,14 @@
       totalChapters: 7,
       totalKnowledgePoints: 22,
       totalPptMcq: 30,
-      totalBigQuestions: 4,
-      lastVerifiedDate: '2026-12-05',
+      totalBigQuestions: 6,
+      lastVerifiedDate: '2026-12-06',
       errataHighlights: [
         '【图 5.16 芯片核实】第 5 章教材 P169 最小模式三总线芯片为：8284A（1片）+ 74LS373（3片，地址锁存）+ 74LS245（2片，数据收发），这三种芯片用于重画图 5.16。',
         '【第 7 章页码前移 1 页】教材第 3 版 7.3 节 4 种 I/O 控制方式位于 P217–P220（PDF 229–232），而非口述 P218–P221。',
         '【第 1 章发展年代】按教材 P1 的四代复习（1946–1958、1959–1964、1965–1970、1971 至今）。',
         '【IN/OUT 出处核实】输入输出指令出自第 4 章 PPT Slide 38–40、第 7 章 PPT Slide 20 及教材 P30/P216/附录 A（并非教材 4.3.1 节）。',
-        '【课件定位】例 4.6-3 见第 4 章课件第 172 页，8259A 例 8-2 见第 8 章课件第 92–93 页。'
+        '【课件与作业定位】例 4.6-3 见第 4 章课件 P172；8259A 例 8-2 见第 8 章课件 P92–93；平时作业已补齐教材 P83–84 例 4.34（三数排序）与第 10 章课件 P26–28 8255A 开关 LED 例题。'
       ]
     },
     chapters: [],
@@ -47,7 +47,9 @@
       { id: 'svg-io-modes', title: '4 种 I/O 控制方式 CPU 参与度与并行度对比图', chapter: 'ch07' },
       { id: 'svg-8259a-flow', title: '8259A 三个重点寄存器的功能', chapter: 'ch08' },
       { id: 'svg-bq-32bit-add', title: '32 位双字加法内存偏移与高低字 CF 进位示意', chapter: 'bq-01' },
-      { id: 'svg-exp1-task5-flow', title: '16 位无符号数比较与交换流程图（CMP、JB、JMP）', chapter: 'bq-02' }
+      { id: 'svg-exp1-task5-flow', title: '16 位无符号数比较与交换流程图（CMP、JB、JMP）', chapter: 'bq-02' },
+      { id: 'svg-bq-ex4-34', title: '例 4.34 三个无符号数从大到小排序流程图（JAE + XCHG）', chapter: 'bq-05' },
+      { id: 'svg-bq-8255a-led', title: '8255A 开关量采集（PB口）与 LED 显示（PA口）接口框图', chapter: 'bq-06' }
     ]
   };
 })(window);

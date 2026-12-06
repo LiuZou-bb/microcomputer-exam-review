@@ -1650,3 +1650,259 @@ code.inline-code {
   .code-col-src { padding: 7px 10px 3px; }
   .code-col-cmt { border-left: none; padding: 3px 10px 8px; }
 }
+
+
+/* ==================== 复习模式 / 记忆模式 切换器 ==================== */
+.mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mode-tab {
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  white-space: nowrap;
+}
+
+.mode-tab:hover {
+  color: var(--primary);
+}
+
+.mode-tab.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(18, 78, 120, 0.25);
+}
+
+/* ==================== 记忆模式专属视图 ==================== */
+.mem-hero {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mem-hero-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--primary);
+}
+
+.mem-hero-desc {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.mem-block-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 24px 0 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.mem-block-header.mem-easy-bar { border-left: 4px solid var(--success); }
+.mem-block-header.mem-hard-bar { border-left: 4px solid var(--danger); }
+.mem-block-header.mem-mcq-bar  { border-left: 4px solid var(--accent); }
+.mem-block-header.mem-bq-bar   { border-left: 4px solid var(--danger); }
+
+.mem-block-title {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+.mem-diff-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mem-diff-easy {
+  background: var(--success-soft, rgba(16, 185, 129, 0.14));
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+.mem-diff-hard {
+  background: var(--danger-soft, rgba(220, 38, 38, 0.12));
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.mem-kp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.mem-kp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mem-kp-card.is-mastered {
+  border-color: var(--success);
+}
+
+.mem-kp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mem-kp-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mem-kp-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mem-recite-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.mem-recite-list li + li { margin-top: 5px; }
+
+/* 默认折叠的辅助记忆折叠组件 */
+.mem-aid-box {
+  margin-top: 4px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.mem-aid-box > summary {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.mem-aid-box > summary::-webkit-details-marker { display: none; }
+
+.mem-aid-box > summary::before {
+  content: '▸ ';
+  display: inline-block;
+  margin-right: 4px;
+  transition: transform 0.15s ease;
+}
+
+.mem-aid-box[open] > summary::before {
+  content: '▾ ';
+}
+
+.mem-aid-content {
+  padding: 8px 12px 10px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  background: var(--bg-card);
+}
+
+.mem-cue-pill {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.mem-mcq-feedback {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.mem-mcq-feedback.ok {
+  background: var(--success-soft, rgba(16, 185, 129, 0.14));
+  color: var(--success);
+}
+
+.mem-mcq-feedback.err {
+  background: var(--danger-soft, rgba(220, 38, 38, 0.12));
+  color: var(--danger);
+}
+
+.mem-peek-answer {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+@media (max-width: 768px) {
+  :root { --header-h: 138px; }
+  .top-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .header-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .header-search { grid-row: 3; }
+  .mem-kp-grid { grid-template-columns: 1fr; }
+  .mode-tab { padding: 0 10px; font-size: 12px; height: 28px; }
+}

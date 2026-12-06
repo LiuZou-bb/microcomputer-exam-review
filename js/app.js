@@ -607,7 +607,7 @@
     return '<div class="filter-row">' +
       '<button type="button" class="btn-secondary" data-action="shuffle-mcq"' +
         (count < 1 ? ' disabled' : '') + '>乱序出题</button>' +
-      (shuffledMcqOrder ? '<button type="button" class="btn-secondary" data-action="restore-mcq-order">恢复原顺序</button>' : '') +
+      (shuffledMcqOrder || shuffledMcqOptions.size ? '<button type="button" class="btn-secondary" data-action="restore-mcq-order">恢复原顺序</button>' : '') +
     '</div>';
   }
 
@@ -632,12 +632,36 @@
       return true;
     });
     if (!visible.length) return;
-    visible.forEach(function (item) {
-      shuffledMcqOptions.set(item.id, shuffleItems(shuffledMcqOptions.get(item.id) || item.options || []));
-    });
     var shuffled = shuffleItems(visible);
     positions.forEach(function (position, index) { order[position] = shuffled[index]; });
     shuffledMcqOrder = order;
+  }
+
+  function shuffleOptionPositions(original, previous) {
+    var orders = [];
+    function collect(prefix, remaining) {
+      if (!remaining.length) {
+        orders.push(prefix);
+        return;
+      }
+      var position = prefix.length;
+      remaining.forEach(function (option, index) {
+        if (option !== original[position] && option !== previous[position]) {
+          collect(prefix.concat(option), remaining.filter(function (_, otherIndex) { return index !== otherIndex; }));
+        }
+      });
+    }
+    collect([], original);
+    // 当前题库均为四选项。两选项题只有一套全换位顺序。
+    return orders.length ? orders[Math.floor(Math.random() * orders.length)] : original.slice().reverse();
+  }
+
+  function shuffleAllMcqOptions() {
+    getPptMcqItems().forEach(function (item) {
+      var original = item.options || [];
+      var previous = shuffledMcqOptions.get(item.id) || original;
+      shuffledMcqOptions.set(item.id, shuffleOptionPositions(original, previous));
+    });
   }
 
   function getMcqPresentation(item) {
@@ -703,7 +727,7 @@
         '<button type="button" class="filter-chip' + (mcqFilter.status === 'wrong' ? ' active' : '') + '" data-action="mcq-filter-status" data-val="wrong">错题本 (' + wrongCnt + ')</button>' +
         '<button type="button" class="filter-chip' + (mcqFilter.status === 'bookmarked' ? ' active' : '') + '" data-action="mcq-filter-status" data-val="bookmarked">已收藏 (' + bookmarkedCnt + ')</button>' +
       '</div>' +
-      renderMcqOrderControls(filtered.length) +
+      renderMcqOrderControls(allItems.length) +
       '<div class="mcq-stats-bar">' +
         '<span>总题数：<strong>' + allItems.length + '</strong> ｜ 已做：<strong>' + doneCnt + '</strong> ｜ 正确率：<strong>' + acc + '%</strong> ｜ 错题：<strong>' + state.pptMcq.wrongIds.length + '</strong> ｜ 当前显示：<strong>' + filtered.length + '</strong> 题</span>' +
         '<button type="button" class="btn-secondary" data-action="reset-mcq">一键重做 PPT 题库</button>' +
@@ -1048,7 +1072,7 @@
         '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'wrong' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="wrong">错题本 (<span id="mem-cnt-wrong">' + state.pptMcq.wrongIds.length + '</span>)</button>' +
         '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'right' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="right">已选对 (<span id="mem-cnt-right">' + st.mcqCorrect + '</span>)</button>' +
       '</div>' +
-      renderMcqOrderControls(filteredMcq.length) +
+      renderMcqOrderControls(allMcq.length) +
     '</div>' +
     (filteredMcq.length ? filteredMcq.map(renderMemoryMcqItem).join('') : '<div class="empty-state">当前筛选下暂无选择题，可切换筛选查看。</div>');
 
@@ -1306,6 +1330,8 @@
           return card.id.slice(prefix.length);
         }));
         shuffleVisibleMcq(visibleIds);
+        shuffleAllMcqOptions();
+        showToast('已打乱全部 ' + getPptMcqItems().length + ' 道题的选项');
       } else {
         shuffledMcqOrder = null;
         shuffledMcqOptions.clear();

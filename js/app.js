@@ -63,6 +63,7 @@
 
   var state = loadProgress();
   var mcqFilter = { chapter: '全部', status: 'all' };
+  var shuffledMcqOrder = null;
   var memFilter = { level: 'all', chapter: '全部', mcqStatus: 'all', showAnswerPeek: false };
   var bqMaskMode = {}; // { 'bq-01': 'normal' | 'hide-code' | 'hide-comment' }
 
@@ -597,18 +598,50 @@
   }
 
   /* ==================== 独立 PPT 选择题专练区渲染 ==================== */
+  function getPptMcqItems() {
+    return (DATA.pptMcqBank && DATA.pptMcqBank.items) || [];
+  }
+
+  function renderMcqOrderControls(count) {
+    return '<div class="filter-row">' +
+      '<button type="button" class="btn-secondary" data-action="shuffle-mcq"' +
+        (count < 2 ? ' disabled' : '') + '>乱序出题</button>' +
+      (shuffledMcqOrder ? '<button type="button" class="btn-secondary" data-action="restore-mcq-order">恢复原顺序</button>' : '') +
+    '</div>';
+  }
+
+  function shuffleVisibleMcq(visibleIds) {
+    var order = (shuffledMcqOrder || getPptMcqItems()).slice();
+    var positions = [];
+    var visible = order.filter(function (item, index) {
+      if (!visibleIds.has(item.id)) return false;
+      positions.push(index);
+      return true;
+    });
+    if (visible.length < 2) return;
+    for (var i = visible.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      [visible[i], visible[j]] = [visible[j], visible[i]];
+    }
+    if (visible.every(function (item, index) { return item === order[positions[index]]; })) {
+      [visible[0], visible[1]] = [visible[1], visible[0]];
+    }
+    positions.forEach(function (position, index) { order[position] = visible[index]; });
+    shuffledMcqOrder = order;
+  }
+
   function renderPptMcqSection() {
     var container = doc.getElementById('ppt-mcq-container');
     if (!container) return;
     var bank = DATA.pptMcqBank || { items: [] };
-    var allItems = Array.isArray(bank.items) ? bank.items : [];
+    var allItems = getPptMcqItems();
 
     var chaptersSet = ['全部'];
     allItems.forEach(function (it) {
       if (it.chapter && chaptersSet.indexOf(it.chapter) < 0) chaptersSet.push(it.chapter);
     });
 
-    var filtered = allItems.filter(function (it) {
+    var filtered = (shuffledMcqOrder || allItems).filter(function (it) {
       if (mcqFilter.chapter !== '全部' && it.chapter !== mcqFilter.chapter) return false;
       var ans = state.pptMcq.answers[it.id];
       if (mcqFilter.status === 'unanswered' && ans) return false;
@@ -643,6 +676,7 @@
         '<button type="button" class="filter-chip' + (mcqFilter.status === 'wrong' ? ' active' : '') + '" data-action="mcq-filter-status" data-val="wrong">错题本 (' + wrongCnt + ')</button>' +
         '<button type="button" class="filter-chip' + (mcqFilter.status === 'bookmarked' ? ' active' : '') + '" data-action="mcq-filter-status" data-val="bookmarked">已收藏 (' + bookmarkedCnt + ')</button>' +
       '</div>' +
+      renderMcqOrderControls(filtered.length) +
       '<div class="mcq-stats-bar">' +
         '<span>总题数：<strong>' + allItems.length + '</strong> ｜ 已做：<strong>' + doneCnt + '</strong> ｜ 正确率：<strong>' + acc + '%</strong> ｜ 错题：<strong>' + state.pptMcq.wrongIds.length + '</strong> ｜ 当前显示：<strong>' + filtered.length + '</strong> 题</span>' +
         '<button type="button" class="btn-secondary" data-action="reset-mcq">一键重做 PPT 题库</button>' +
@@ -953,10 +987,10 @@
     }
 
     // 记忆模式选择题速记区（30 题）
-    var allMcq = (DATA.pptMcqBank && DATA.pptMcqBank.items) || [];
+    var allMcq = getPptMcqItems();
     var chOpts = ['全部'];
     allMcq.forEach(function (it) { if (it.chapter && chOpts.indexOf(it.chapter) < 0) chOpts.push(it.chapter); });
-    var filteredMcq = allMcq.filter(function (it) {
+    var filteredMcq = (shuffledMcqOrder || allMcq).filter(function (it) {
       if (memFilter.chapter !== '全部' && it.chapter !== memFilter.chapter) return false;
       var a = state.pptMcq.answers[it.id];
       if (memFilter.mcqStatus === 'unanswered' && a) return false;
@@ -984,6 +1018,7 @@
         '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'wrong' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="wrong">错题本 (<span id="mem-cnt-wrong">' + state.pptMcq.wrongIds.length + '</span>)</button>' +
         '<button type="button" class="filter-chip' + (memFilter.mcqStatus === 'right' ? ' active' : '') + '" data-action="mem-mcq-status" data-val="right">已选对 (<span id="mem-cnt-right">' + st.mcqCorrect + '</span>)</button>' +
       '</div>' +
+      renderMcqOrderControls(filteredMcq.length) +
     '</div>' +
     (filteredMcq.length ? filteredMcq.map(renderMemoryMcqItem).join('') : '<div class="empty-state">当前筛选下暂无选择题，可切换筛选查看。</div>');
 
@@ -1231,6 +1266,25 @@
 
     if (act === 'mcq-filter-ch') { mcqFilter.chapter = actionEl.getAttribute('data-val'); renderPptMcqSection(); return; }
     if (act === 'mcq-filter-status') { mcqFilter.status = actionEl.getAttribute('data-val'); renderPptMcqSection(); return; }
+
+    if (act === 'shuffle-mcq' || act === 'restore-mcq-order') {
+      var memoryContainer = actionEl.closest('#sec-memory-mode');
+      var quizContainer = memoryContainer || doc.getElementById('ppt-mcq-container');
+      if (act === 'shuffle-mcq') {
+        var prefix = memoryContainer ? 'mem-mcq-' : 'mcq-';
+        var visibleIds = new Set(Array.from(quizContainer.querySelectorAll('article.quiz-card[id^="' + prefix + '"]'), function (card) {
+          return card.id.slice(prefix.length);
+        }));
+        shuffleVisibleMcq(visibleIds);
+      } else {
+        shuffledMcqOrder = null;
+      }
+      renderPptMcqSection();
+      if (memoryContainer) renderMemoryMode();
+      var shuffleButton = quizContainer.querySelector('[data-action="shuffle-mcq"]');
+      if (shuffleButton) shuffleButton.focus({ preventScroll: true });
+      return;
+    }
 
     if (act === 'answer-ppt-mcq') {
       var mid = actionEl.getAttribute('data-id');
